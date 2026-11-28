@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 public record Solutes(@NotNull Map<SoluteKey, Double> dataMap) {
+    // TODO, fix encoding error "Not a string" so fluids with solutes can actually save
     public static final Codec<Solutes> CODEC = RecordCodecBuilder.create((
             instance) -> instance.group(
             Codec.unboundedMap(SoluteKey.CODEC, Codec.DOUBLE).fieldOf("solutes").forGetter(Solutes::dataMap)
@@ -58,5 +59,17 @@ public record Solutes(@NotNull Map<SoluteKey, Double> dataMap) {
         for (var entry : dataMap.entrySet()) {
             tooltip.add(Component.translatable("tekora.tooltip.data.chemical", entry.getKey().formula(), entry.getKey().charge(), entry.getValue()));
         }
+    }
+
+    public boolean hasAllKeys(Map<SoluteKey, Double> otherMap) {
+        for (var key : otherMap.keySet()) {
+            if (!this.dataMap.containsKey(key)) return false;
+        }
+        return true;
+    }
+
+    /// is other a subset of *this* set?
+    public boolean hasAllKeys(Solutes other) {
+        return this.dataMap().keySet().containsAll(other.dataMap().keySet());
     }
 }

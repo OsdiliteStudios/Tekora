@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -36,11 +37,19 @@ import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.mechanical.AbstractDeployingMachineEntity;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
 import net.osdilites.tekora.data.SoluteKey;
+import net.osdilites.tekora.data.Solutes;
+import net.osdilites.tekora.data.TekoraComponents;
 import net.osdilites.tekora.fluid.ChemicalFluidType;
+import net.osdilites.tekora.item.TekoraItems;
 import net.osdilites.tekora.menu.BasinMenu;
 import net.osdilites.tekora.recipes.ReactionRecipe;
 import net.osdilites.tekora.recipes.TekoraMechanicalRecipe;
 import net.osdilites.tekora.recipes.TekoraRecipes;
+import net.osdilites.tekora.recipes.ReactionRecipe.OutputBound;
+import net.osdilites.tekora.recipes.ReactionRecipe.ReactionContext;
+import net.osdilites.tekora.recipes.ReactionRecipe.ReactionMap;
+import net.osdilites.tekora.recipes.ReactionRecipe.ReactionState;
+import net.osdilites.tekora.recipes.ingredient.Chemical;
 import net.osdilites.tekora.recipes.ingredient.ChemicalIngredient;
 import net.osdilites.tekora.recipes.inputs.ReactionRecipeInput;
 
@@ -75,6 +84,10 @@ public class BasinEntity extends AbstractModularCraftEntity {
     private final Map<Integer, float[]> fluidReactants = new HashMap<>();
     private final Map<Integer, float[]> itemProducts = new HashMap<>();
     private final Map<Integer, float[]> fluidProducts = new HashMap<>();
+
+    private final ReactionMap reactants = new ReactionMap(true);
+    private final ReactionMap products = new ReactionMap(false);
+    private final ReactionState state = new ReactionState();
 
     public BasinEntity(BlockPos pPos, BlockState pState) {
         super(TekoraBlockEntities.BASIN.get(), pPos, pState, 4.815f);
@@ -112,8 +125,38 @@ public class BasinEntity extends AbstractModularCraftEntity {
         };
     }
 
-    private double craftItem() {
+    // for non-reaction recipes.
+    private double craftItem(ReactionRecipe recipe) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            ItemAccess access = ItemAccess.forHandlerIndex(inventory, 2);
 
+            // temporary segment
+            // {
+            //     // like allPresent() in reactionRecipe
+            //     var products = recipe.getProducts();
+            //     if (access.getResource().isEmpty()) return 0;
+
+            //     ChemicalIngredient key = ChemicalIngredient.of(access.getResource().getItem());
+            //     ItemResource output = access.getResource();
+            //     boolean inRecipe = true;
+            //     for (var chemProd : products) {
+            //         ChemicalIngredient prodKey = chemProd.chemical();
+            //         System.out.println(prodKey);
+            //         System.out.println(key);
+            //         if (prodKey.equals(key) && prodKey.isMaterial()) {
+            //             inRecipe = true;
+            //             // argghhh. what the hell?
+            //             // output = Optional.of(ItemResource.of(TekoraItems.SODIUM_CHLORIDE.get()));
+            //             break;
+            //         }
+            //     }
+            //     if (!inRecipe) return 0;
+            //     // inventory.extract(inventory.getResource(0), 1, transaction);
+            //     inventory.set(2, output, access.getAmount() + 1);
+            // }
+
+            transaction.commit();
+        }
         return 0;
     }
 
@@ -131,6 +174,33 @@ public class BasinEntity extends AbstractModularCraftEntity {
             return 0;
         }
 
+        // TODO, hardcode set the solutes of the fluid currently in the tank, to test
+        // if basin produces products given enough energy
+
+        // // buggy, tends to void fluids on world load because solutes can't be serialized lmao
+        // FluidResource resourceT = tank.getResource(0);
+        // Map<SoluteKey, Double> dataT = new HashMap<SoluteKey, Double>();
+        // dataT.put(SoluteKey.SODIUM, 20000.0);
+        // dataT.put(SoluteKey.CHLORIDE, 20000.0);
+        // if (!resourceT.isEmpty() && resourceT.get(TekoraComponents.SOLUTES_LIST) == null) {
+        //     FluidResource wat = resourceT.with(TekoraComponents.SOLUTES_LIST, new Solutes(dataT));
+        //     tank.set(0, wat, 1000);
+        //     if (level != null && !level.isClientSide())
+        //         level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+        // }
+
+        // what currently works is that, once the reactant solutes are present in ingredients, the
+        // product(s) get produced.
+
+        // TODO, test the reverse reaction
+
+        // okay, here's a plan:
+        // if the ReactionRecipe helpers are hard to refactor or comprehend, just check for the
+        // presence of a recipe, then try to produce some output every nth tick or based on torque,
+        // similar to the depot recipe. the goal is to get something working first, so that it will
+        // be easier to make changes iteratively.
+        // ignore the accessedRec functions, just produce products
+
         if (type.equals(TekoraMechanicalRecipe.MIXER)) {
             // the following code below reads the ingredients in inventory/tank
             HashMap<ChemicalIngredient, Double> ingredients = new HashMap<>();
@@ -138,43 +208,99 @@ public class BasinEntity extends AbstractModularCraftEntity {
             float volume = ReactionRecipeInput.fromReadingHandlersGetVolume(ingredients, liquidSolutes, inventory, tank);
 
             ReactionRecipeInput input = new ReactionRecipeInput(ingredients, torque); // todo, replace torque with an actual more legit form of energy
-            Optional<RecipeHolder<ReactionRecipe>> recipe = TekoraRecipes.getCurrentRecipe((ServerLevel)level, TekoraRecipes.REACTION_TYPE.get(), input);
+            Optional<RecipeHolder<ReactionRecipe>> recipe = TekoraRecipes.getFirstRecipe((ServerLevel)level, TekoraRecipes.REACTION_TYPE.get(), input);
 
-            if (recipe.isEmpty()) {
+            // the volume check is to sloppily prevent a solute map update from
+            // crashing due to empty fluid resource in tank. note that
+            // transactions can take place in a separate thread
+            if (recipe.isEmpty() || volume <= 0.f) {
                 this.hasRxn = false;
-                itemReactants.clear();
-                itemProducts.clear();
-                fluidReactants.clear();
-                fluidProducts.clear();
+                // itemReactants.clear();
+                // itemProducts.clear();
+                // fluidReactants.clear();
+                // fluidProducts.clear();
+                reactants.clear();
+                products.clear();
+                state.clear();
                 return 0;
             }        
             
             ReactionRecipe accessedRec = recipe.get().value();
+
+            ReactionContext context = new ReactionContext();
+            context.reactantState = reactants;
+            context.productState = products;
+            context.tracker = state;
+            context.inventory = inventory;
+            context.tank = tank;
+            context.itemBounds = new OutputBound(2, 10);
+
+            // note, some values in reactionRecipe are definitely unused
+            // if only there was a tool to quickly find them...
+
             // something to debug, if you switch recipes fast enough, does it still register as present?
             if (!this.hasRxn) {
                 // description: use this to develop a map of indices containing reactants/products including those with solutes
-                accessedRec.fillWithReactants(itemReactants, inventory, fluidReactants, tank);
-                accessedRec.fillWithProducts(itemProducts, inventory, fluidProducts, tank);
+                // accessedRec.fillWithReactants(itemReactants, inventory, fluidReactants, tank);
+                // accessedRec.fillWithProducts(itemProducts, inventory, fluidProducts, tank);
+                accessedRec.fillReactionState(volume, context);
                 this.hasRxn = true;
             }
+            // accessedRec.updateConcentrations(volume, context);
             this.lnQ = accessedRec.getLnQ(liquidSolutes, volume);
             this.lnK = accessedRec.getLnK(temperature);
 
+            // TODO temp
+
+            // some accomplishments:
+            // forward reaction with solutes in tank work... ish
+            // TODO still need to update the reaction tracker...?
+            // on a pertick basis...?
+
+            // currently, no reaction happening because the reaction
+            // state aint being updated, so the fill code needed
+            // to populate tables are not ran
+
+            // also there are duplicate concerns between basin and reaction
+
+            // and rename reaction's classes to better fit role
+            // the code is a man-made horror beyond my comprehension.
+
+            // lnQ = 1.0;
+            // lnK = 2.0;
+
             // disabled realistic rate law checking for now
-            float rate = 1;//accessedRec.getRateTicks(liquidSolutes, temperature);
+            float rate = .25f;//accessedRec.getRateTicks(liquidSolutes, temperature);
             // if (rate == 0) {
             //   break;
             // }
             //if (rate != 0) {
+                // lnQ > lnK => 1 indicates reverse reaction.
                 int action = Double.compare(lnQ, lnK);
 
-                // this code has been untested
-                // todo, test this piece of code
-                accessedRec.modifyCrafterInventory(itemReactants, inventory, rate, action);
-                accessedRec.modifyCrafterTank(fluidReactants, tank, rate, action);
+                // this code has not been tested enough
+                // todo, test this piece of code more
+                String format = "volume %s\naction %s\nstatus %s\nlnQ %s\nlnK %s\n";
+                System.out.printf(format, volume, action, state.status, lnQ, lnK);
+                accessedRec.modifyCrafterInventory(context, action, rate);
+                if (state.isDirty) {
+                    if (level != null && !level.isClientSide()) {
+                        level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+                        state.isDirty = false;
+                    }
 
-                accessedRec.modifyCrafterInventory(itemProducts, inventory, rate, -action);
-                accessedRec.modifyCrafterTank(fluidProducts, tank, rate, -action);
+                }
+
+                // TODO: before adding onto basin entity's reaction recipe or modifying
+                // reaction recipe's "helpers," create *unit tests* that tests if an
+                // exact output of a reaction occurs given specific input conditions.
+                // these cases must cover different types of ingredients, overflow cases,
+                // and insufficient resource cases. should also test if recipe swapping
+                // breaks anything. unit tests should inspect inventory and tank directly,
+                // not the internal state of reaction data
+
+                // accessedRec.modifyCrafterInventory(itemProducts, inventory, rate, -action);
+                // accessedRec.modifyCrafterTank(fluidProducts, tank, rate, -action);
                 return torque; // todo, make this return viscosity rather than torque
             //}
         }
@@ -262,7 +388,6 @@ public class BasinEntity extends AbstractModularCraftEntity {
                     // note, possible incompatibility here if multiple types of buckets exist
                     // in such circumstance, it is possible to use multiple if statements or stuff assuming we're using Tekora buckets
                     itemAccess.exchange(ItemResource.of(Items.BUCKET), itemAccess.getAmount(), transaction);
-
                 }
             case ChemicalFluidType.BOTTLE_VOLUME:
                 transaction.commit();
@@ -283,7 +408,8 @@ public class BasinEntity extends AbstractModularCraftEntity {
             var itemCapability = itemAccess.getCapability(Capabilities.Fluid.ITEM);
 
             // todo, expand upon this mechanism by which a tank could be emptied.
-            
+            // TODO, consider if the code here is compatible for both items and machines (pipes?)
+
             int fluidMoved = ResourceHandlerUtil.move(tank, itemCapability, 
                 fluidResource -> itemCapability.getResource(0).isEmpty() || itemCapability.getResource(0).is(fluidResource.getFluidType()), 
                 FluidType.BUCKET_VOLUME, transaction);

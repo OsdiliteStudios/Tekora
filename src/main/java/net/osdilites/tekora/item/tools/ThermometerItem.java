@@ -85,7 +85,7 @@ public class ThermometerItem extends Item {
                         color = TextColor.RED;
                     }
                 } else {
-                    color = TextColor.RED;
+                    color = TextColor.LIGHT_PURPLE;
                 }
 
                 MutableComponent premsg = switch (state) {

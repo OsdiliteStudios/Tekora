@@ -117,21 +117,6 @@ public class FluidTankRenderer {
                 MutableComponent amountString = Component.translatable("tekora.tooltip.liquid.amount", nf.format(milliBuckets));
                 tooltip.add(amountString.withStyle(ChatFormatting.GRAY));
             }
-
-            // includes compound tags here
-            if (fluidStack.has(TekoraComponents.SOLUTES_LIST)) {
-                Solutes solutes = fluidStack.get(TekoraComponents.SOLUTES_LIST);
-                if (solutes != null) {
-                    MutableComponent soluteList = Component.translatable("tekora.tooltip.liquid.content");
-                    tooltip.add(soluteList);
-                    for (var pair : solutes.dataMap().entrySet()) {
-                        SoluteKey key = pair.getKey();
-                        StringBuilder chargeStr = getChargeStr(key);
-                        MutableComponent formulaStr = Component.literal(key.formula() + chargeStr + " : " + Math.round(pair.getValue() * 100 / amount) / 100 + "M");
-                        tooltip.add(formulaStr);
-                    }
-                }
-            }
         } catch (RuntimeException e) {
             Tekora.LOGGER.error("Failed to get tooltip for fluid: {}", String.valueOf(e));
         }

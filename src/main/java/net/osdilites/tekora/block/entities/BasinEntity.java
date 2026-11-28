@@ -353,7 +353,9 @@ public class BasinEntity extends AbstractModularCraftEntity {
     }
 
     public FluidStack getFluid() {
-        return new FluidStack(tank.getResource(0).getFluid(), tank.getAmountAsInt(0));
+        FluidStack stack = new FluidStack(tank.getResource(0).getFluid(), tank.getAmountAsInt(0));
+        stack.applyComponents(tank.getResource(0).getComponents());
+        return stack;
     }
 
     private void fillTank() {

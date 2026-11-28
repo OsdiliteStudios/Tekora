@@ -13,6 +13,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.osdilites.tekora.data.SoluteKey;
 import net.osdilites.tekora.data.Solutes;
+import net.osdilites.tekora.data.Solutes;
 
 import java.util.Objects;
 
@@ -76,8 +77,8 @@ public record ChemicalIngredient(Either<MaterialIngredient, SoluteIngredient> in
     }
 
     public boolean test(SoluteKey solute) {
-        if (isSolute()) {
-            SoluteKey data = asSoluteIngredient().value();
+        if (isData()) {
+            SoluteKey data = asData();
             return data.equals(solute);
         }
         return false;
@@ -117,7 +118,7 @@ public record ChemicalIngredient(Either<MaterialIngredient, SoluteIngredient> in
     }
 
     /// ????????????????
-    @Override 
+    @Override
     public int hashCode() {
         // https://stackoverflow.com/questions/45832458/use-objects-hash-or-own-hashcode-implementation
         if (input == null) { return 0; }

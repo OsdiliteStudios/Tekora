@@ -5,20 +5,24 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
@@ -54,7 +58,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public class BasinEntity extends AbstractModularCraftEntity {
-    private final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, 1000) {
+    private final int TANK_CAPACITY = 1000;
+    private final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, TANK_CAPACITY) {
         @Override
         protected void onContentsChanged(int index, FluidStack previousContents) {
             setChanged();
@@ -88,8 +93,8 @@ public class BasinEntity extends AbstractModularCraftEntity {
         super(TekoraBlockEntities.BASIN.get(), pPos, pState, 4.815f);
     }
 
-    private final int FLUID_INPUT_SLOT = 0;
-    private final int FLUID_OUTPUT_SLOT = 1;
+    public final int FLUID_INPUT_SLOT = 0;
+    public final int FLUID_OUTPUT_SLOT = 1;
 
     // meaning of each index in the inventory
     // 0 = fluid container input
@@ -149,7 +154,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
             //     // inventory.extract(inventory.getResource(0), 1, transaction);
             //     inventory.set(2, output, access.getAmount() + 1);
             // }
-            
+
             transaction.commit();
         }
         return 0;
@@ -169,9 +174,9 @@ public class BasinEntity extends AbstractModularCraftEntity {
             return 0;
         }
 
-        // TODO, hardcode set the solutes of the fluid currently in the tank, to test 
+        // TODO, hardcode set the solutes of the fluid currently in the tank, to test
         // if basin produces products given enough energy
-        
+
         // // buggy, tends to void fluids on world load because solutes can't be serialized lmao
         // FluidResource resourceT = tank.getResource(0);
         // Map<SoluteKey, Double> dataT = new HashMap<SoluteKey, Double>();
@@ -183,14 +188,14 @@ public class BasinEntity extends AbstractModularCraftEntity {
         //     if (level != null && !level.isClientSide())
         //         level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
         // }
-        
+
         // what currently works is that, once the reactant solutes are present in ingredients, the
-        // product(s) get produced. 
+        // product(s) get produced.
 
         // TODO, test the reverse reaction
 
         // okay, here's a plan:
-        // if the ReactionRecipe helpers are hard to refactor or comprehend, just check for the 
+        // if the ReactionRecipe helpers are hard to refactor or comprehend, just check for the
         // presence of a recipe, then try to produce some output every nth tick or based on torque,
         // similar to the depot recipe. the goal is to get something working first, so that it will
         // be easier to make changes iteratively.
@@ -201,7 +206,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
             HashMap<ChemicalIngredient, Double> ingredients = new HashMap<>();
             HashMap<SoluteKey, Double> liquidSolutes = new HashMap<>();
             float volume = ReactionRecipeInput.fromReadingHandlersGetVolume(ingredients, liquidSolutes, inventory, tank);
-            
+
             ReactionRecipeInput input = new ReactionRecipeInput(ingredients, torque); // todo, replace torque with an actual more legit form of energy
             Optional<RecipeHolder<ReactionRecipe>> recipe = TekoraRecipes.getFirstRecipe((ServerLevel)level, TekoraRecipes.REACTION_TYPE.get(), input);
 
@@ -246,7 +251,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
             this.lnK = accessedRec.getLnK(temperature);
 
             // TODO temp
-            
+
             // some accomplishments:
             // forward reaction with solutes in tank work... ish
             // TODO still need to update the reaction tracker...?
@@ -258,7 +263,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
 
             // also there are duplicate concerns between basin and reaction
 
-            // and rename reaction's classes to better fit role 
+            // and rename reaction's classes to better fit role
             // the code is a man-made horror beyond my comprehension.
 
             // lnQ = 1.0;
@@ -283,7 +288,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
                         level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
                         state.isDirty = false;
                     }
-                    
+
                 }
 
                 // TODO: before adding onto basin entity's reaction recipe or modifying
@@ -359,12 +364,29 @@ public class BasinEntity extends AbstractModularCraftEntity {
             int fluidMoved = ResourceHandlerUtil.move(itemCapability, tank,
                     fluidResource -> tank.getResource(0).isEmpty() || tank.getResource(0).is(fluidResource.getFluidType()),
                     FluidType.BUCKET_VOLUME, transaction);
-            
+
+            Item item = itemAccess.getResource().getItem();
+
+            // enables sound effects to be played whenever the player puts the bucket in
+            if (level != null) {
+                if (item instanceof BucketItem bucket) {
+                    SoundEvent soundEvent = bucket.getContent().getFluidType().getSound(null, level, getBlockPos(), SoundActions.BUCKET_EMPTY);
+                    if (soundEvent == null) {
+                        // todo, make the sound dependent on fluidtype in the future
+                        soundEvent = bucket.getContent().is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
+                    }
+                    level.playSound(null, getBlockPos(), soundEvent, SoundSource.BLOCKS, 1.0f, 1.0f);
+                } else if (item instanceof BottleItem) {
+                    level.playSound(null, getBlockPos(), SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0f, 1.0f);
+                }
+            }
+
             // case fallthrough is intentional
             switch(fluidMoved) {
             case ChemicalFluidType.BUCKET_VOLUME:
-                if (itemAccess.getResource().getItem() instanceof BucketItem) {
+                if (item instanceof BucketItem bucket) {
                     // note, possible incompatibility here if multiple types of buckets exist
+                    // in such circumstance, it is possible to use multiple if statements or stuff assuming we're using Tekora buckets
                     itemAccess.exchange(ItemResource.of(Items.BUCKET), itemAccess.getAmount(), transaction);
                 }
             case ChemicalFluidType.BOTTLE_VOLUME:
@@ -387,7 +409,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
 
             // todo, expand upon this mechanism by which a tank could be emptied.
             // TODO, consider if the code here is compatible for both items and machines (pipes?)
-            
+
             int fluidMoved = ResourceHandlerUtil.move(tank, itemCapability, 
                 fluidResource -> itemCapability.getResource(0).isEmpty() || itemCapability.getResource(0).is(fluidResource.getFluidType()), 
                 FluidType.BUCKET_VOLUME, transaction);
@@ -399,7 +421,21 @@ public class BasinEntity extends AbstractModularCraftEntity {
                 transaction.commit();
                 break;
             default:
-            }   
+            }
+            // enables sound effect to be played after the player takes the fluid out
+            if (level != null && fluidMoved > 0) {
+                // todo, figure out a way to enhance the if statements for future consistency
+                if (fluidMoved == ChemicalFluidType.BUCKET_VOLUME) {
+                    SoundEvent soundEvent = tank.getResource(0).getFluidType().getSound(null, level, getBlockPos(), SoundActions.BUCKET_EMPTY);
+                    if (soundEvent == null) {
+                        // todo, make the sound dependent on fluidtype in the future
+                        soundEvent = tank.getResource(0).is(FluidTags.LAVA) ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL;
+                    }
+                    level.playSound(null, getBlockPos(), soundEvent, SoundSource.BLOCKS, 1.0f, 1.0f);
+                } else if (fluidMoved == ChemicalFluidType.BOTTLE_VOLUME) {
+                    level.playSound(null, getBlockPos(), SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0f, 1.0f);
+                }
+            }
         }
     }
 
@@ -449,5 +485,9 @@ public class BasinEntity extends AbstractModularCraftEntity {
 
     public boolean hasReaction() {
         return hasRxn;
+    }
+
+    public int getTankCapacity() {
+        return TANK_CAPACITY;
     }
 }

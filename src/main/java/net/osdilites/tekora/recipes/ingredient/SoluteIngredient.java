@@ -11,7 +11,6 @@ import org.jspecify.annotations.NonNull;
 import java.util.function.Predicate;
 
 public final class SoluteIngredient implements Predicate<SoluteKey> {
-    // TODO, could change this to enums
     public static final String SOLID = "SOLID";
     public static final String LIQUID = "LIQUID";
     public static final String SOLVATED = "SOLVATED";
@@ -71,7 +70,7 @@ public final class SoluteIngredient implements Predicate<SoluteKey> {
         return super.equals(obj);
     }
 
-    @Override 
+    @Override
     public int hashCode() {
         return 273 * (value.hashCode() + state.hashCode());
     }

@@ -422,7 +422,10 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
      * shouldn't be possible to dupe solutes or materials in very specific edge cases
      * shouldn't be able to consume any other material once a recipe has been set
      *
+     * TODO rename some functions to better fit what they actually do
      * TODO update function(s) for ReactionState that calls setHasAllFields(), and updates lookup maps
+     * TODO consider if lookup maps really are the right choice; is the complexity of maintaining them justified as 
+     *      opposed to simply just iterating through the handler?
      * TODO verify if producing fluids from recipe work
      * TODO support for heterogenous catalysts (explicitly marked catalysts)
      * TODO support for homogenous catalysts (detect if an ingredient is on both sides of reaction)
@@ -589,9 +592,13 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
                 }
             }
         }
-
+        @Deprecated 
         public void incrementIngredientTotal(ChemicalIngredient key, double change) {
             ingredientTotals.computeIfPresent(key, (_, v) -> v + change);
+        }
+
+        public void setIngredientTotal(ChemicalIngredient key, double newVal) {
+            ingredientTotals.computeIfPresent(key, (_, _) -> newVal);
         }
 
         public double getIngredientTotal(ChemicalIngredient key) {
@@ -608,6 +615,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
             System.out.println(builder.toString());
         }
 
+        /// initializes entries in multiple maps for the given chemIng, if it is absent
         public void putSlotSet(ChemicalIngredient chemIng, boolean isItem) {
             if (isItem) {
                 itemSlotLookup.putIfAbsent(chemIng, new HashSet<>());
@@ -677,9 +685,16 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
             return -1; // stinky
         }
 
-        // should be cheap in size since ptr, bool, then slot
+        // TODO, lookup management is getting overcomplicated for what it offers,
+        // might honestly just ditch the idea of looking at specific lookup slots
+        // for extraction and instead just iterate through all slots if lookup
+        // fails
+
         private record LookupRemovalValue(ChemicalIngredient key, boolean isItem, int slot) { }
         private Queue<LookupRemovalValue> removalQueue = new ArrayDeque<>();
+
+        private record LookupAdditionValue(ChemicalIngredient key, boolean isItem, int slot, double newAmt) { }
+        private Queue<LookupAdditionValue> additionQueue = new ArrayDeque<>();
 
         public void removeLookupEntry(ChemicalIngredient key, int slot, boolean isItem) {
             removalQueue.add(new LookupRemovalValue(key, isItem, slot));
@@ -690,7 +705,8 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
             removeLookupEntry(key, slot, false);
         }
 
-        /// this should be called on a per tick basis, after successful transaction
+        /// this should be called on a per tick basis, after successful transaction.
+        /// the return value is used to 
         public void trimEmptyLookupEntries(ReactionContext context, boolean success) {
             if (!success) {
                 removalQueue.clear();
@@ -714,19 +730,62 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
             }
         }
 
-        // connect to onContentsChanged, avoiding the need to iterate through each inventory slot
-        public void updateState(int index, ItemStack previousContexts) {
-            // if there is a new resource that is a valid ingredient
-            // not already present with the slot in item/fluid lookup
-            // add it to the set with key in lookup
-            // TODO, would require getting logic from populateStateHandlers
-
-            // and update totals?
+        private void putLookUpEntry(ChemicalIngredient key, boolean isItem, int slot, double newAmt) {
+            additionQueue.add(new LookupAdditionValue(key, isItem, slot, newAmt));
         }
 
-        // connect to onContentsChanged, avoiding the need to iterate through each tank slot
-        public void updateState(int index, FluidStack previousContents) {
-            // TODO 
+        public void addQueuedLookupEntries(ReactionContext context) {
+            while (!additionQueue.isEmpty()) {
+                var entry = additionQueue.remove();
+                putSlotSet(entry.key(), entry.isItem());
+                setIngredientTotal(entry.key(), entry.newAmt());
+                putChemIngInSlot(entry.slot(), entry.isItem(), entry.key());
+            }
+        }
+
+        // connect to onContentsChanged, as that function is called after a transaction
+        public <S, T extends DataComponentHolder & Resource> 
+        void addStateIfAbsent(int index, StacksResourceHandler<S, T> handler, ReactionMap chemMap) {
+            // TODO, consider extracting common logic from populateStateHandlers and this into a single function
+
+            T currResource = handler.getResource(index);
+            int count = handler.getAmountAsInt(index);
+
+            // TODO instanceof code smell, fix this
+            
+            boolean isItem; 
+            if (currResource instanceof ItemResource) {
+                isItem = true;
+            } else if (currResource instanceof FluidResource) {
+                isItem = false;
+            } else {
+                return;
+            };
+
+            if (currResource.isEmpty()) { return; }
+
+            for (ChemicalIngredient chemIng : chemMap.entries.keySet()) {
+                boolean isMatchingMaterial = 
+                    currResource instanceof ItemResource itemResource 
+                    && chemIng.test(itemResource.toStack(count)) ||
+                    currResource instanceof FluidResource fluidResource
+                    && chemIng.test(fluidResource.toStack(count));
+
+                if (chemIng.isMaterial() && isMatchingMaterial) {
+                    // if absent
+                    double progress = ingredientProgress.get(chemIng);
+                    putLookUpEntry(chemIng, isItem, index, count + progress);
+                    break;
+                } else if (chemIng.isSolute() && currResource.has(TekoraComponents.SOLUTES_LIST)) {
+                    Solutes soluteMap = currResource.get(TekoraComponents.SOLUTES_LIST);
+                    for (var solute : soluteMap.dataMap().entrySet()) {
+                        if (!chemIng.test(solute.getKey())) continue;
+                        putLookUpEntry(chemIng, isItem, index, solute.getValue());
+                        break;
+                    }
+                }
+
+            }
         }
 
         // TODO handling pipes? or extraction mid processing?
@@ -833,7 +892,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
     }
 
     private <S, T extends DataComponentHolder & Resource> 
-    void populateReactionStateFromHandler(StacksResourceHandler<S, T> handler, ReactionMap map,  ReactionState tracker) {
+    void populateReactionStateFromHandler(StacksResourceHandler<S, T> handler, ReactionMap map, ReactionState tracker) {
         for (int slot = 0; slot < handler.size(); ++slot) {
             T resource = handler.getResource(slot);
             int amount = handler.getAmountAsInt(slot);
@@ -864,7 +923,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
                 }
                 if (!validMaterial) { continue; }
                 tracker.putSlotSet(value.ingredient, isItem);
-                tracker.incrementIngredientTotal(value.ingredient, amount);
+                tracker.setIngredientTotal(value.ingredient, amount);
                 boolean success = tracker.putChemIngInSlot(slot, isItem, value.ingredient);
                 if (!success) throw new IllegalStateException("failed. one by material");
             }
@@ -893,7 +952,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
                 IngredientValue value = map.entries.get(chemIng);
                 if (value == null) continue;
                 tracker.putSlotSet(value.ingredient, isItem);
-                tracker.incrementIngredientTotal(value.ingredient, solute.getValue());
+                tracker.setIngredientTotal(value.ingredient, solute.getValue());
                 boolean success = tracker.putChemIngInSlot(slot, isItem, value.ingredient);
                 if (!success) throw new IllegalStateException("failed. one by solute");
             }
@@ -939,6 +998,35 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
         return Optional.of(FluidResource.of(ingredient.fluids().get(0)));
     }
 
+    private static <S, T extends DataComponentHolder & Resource> 
+    int findResourceInHandler(StacksResourceHandler<S, T> handler, ChemicalIngredient chemIng, boolean isItem) {
+        for (int index = 0; index < handler.size(); ++index) {
+            T currResource = handler.getResource(index);
+            int count = handler.getAmountAsInt(index);
+
+            // TODO instanceof code smell, fix this
+
+            if (currResource.isEmpty()) { continue; }
+
+            boolean isMatchingMaterial = 
+                currResource instanceof ItemResource itemResource 
+                && chemIng.test(itemResource.toStack(count)) ||
+                currResource instanceof FluidResource fluidResource
+                && chemIng.test(fluidResource.toStack(count));
+
+            if (chemIng.isMaterial() && isMatchingMaterial) {
+                return index;
+            } else if (chemIng.isSolute() && currResource.has(TekoraComponents.SOLUTES_LIST)) {
+                Solutes soluteMap = currResource.get(TekoraComponents.SOLUTES_LIST);
+                for (var solute : soluteMap.dataMap().entrySet()) {
+                    if (!chemIng.test(solute.getKey())) continue;
+                    return index;
+                }
+            }
+        }
+
+        return -1;
+    }
 
     private enum TransactionAction { CANCEL, IGNORE, GOOD }
 
@@ -963,8 +1051,12 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
 
         int slot = tracker.getFirst(chemIng, handler);
         if (slot < 0) {
-            System.err.println("really? can't find?");
-            throw new IllegalStateException("really? can't find?");
+            // this can occur when a different resource than the expected one is in the corresponding slot
+            slot = findResourceInHandler(handler, chemIng, isItem);
+            if (slot < 0) {
+                System.err.println("really? can't find?");
+                return TransactionAction.CANCEL;
+            }
         }
         T resource = handler.getResource(slot);
         int count = handler.getAmountAsInt(slot);
@@ -975,7 +1067,15 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
         // change (when the mixer gets replaced, for example)
         if (resource.isEmpty()) {
             System.err.println("resource is empty despite present entry in tracker");
-            return TransactionAction.CANCEL;
+            tracker.removeLookupEntry(chemIng, slot, isItem);
+            slot = findResourceInHandler(handler, chemIng, isItem);
+
+            if (slot < 0) {
+                return TransactionAction.CANCEL;
+            } else {
+                resource = handler.getResource(slot);
+                count = handler.getAmountAsInt(slot);
+            }
         }
 
         if (count == 0) {
@@ -1026,7 +1126,10 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
             // attempting to extract; the next slot in the lookup or inventory should be searched instead.
             if (!matchesIngredient) {
                 Tekora.LOGGER.error("attemptExtract(): matchesIngredient false, stale lookup");
-                return TransactionAction.CANCEL;
+                tracker.removeLookupEntry(chemIng, slot, isItem);
+                slot = findResourceInHandler(handler, chemIng, isItem);
+                if (slot < 0)
+                    return TransactionAction.CANCEL;
             }
 
             // the "fractional" amount of the material
@@ -1050,6 +1153,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
                 // see if there's still resources of matching type to extract.
                 // if successful (extracted == expected amount), don't modify the
                 // lookup table directly in here
+                tracker.removeLookupEntry(chemIng, slot, isItem);
 
                 Set<Integer> slots = isItem ? tracker.getItemSlots(chemIng) : tracker.getFluidSlots(chemIng);
                 if (slots != null) {
@@ -1341,6 +1445,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
     }
 
     public void modifyCrafterInventory(ReactionContext dat, int direction, double rateTicks) {
+        dat.tracker.addQueuedLookupEntries(dat);
         try (Transaction transaction = Transaction.openRoot()) {
             // LOL
 
@@ -1357,6 +1462,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
             if (success) {
                 transaction.commit();
                 dat.tracker.ingredientProgress = progSnapshot;
+                dat.tracker.trimEmptyLookupEntries(dat, success);
             } else {
                 System.out.println("failed to commit");
                 System.out.println("after");
@@ -1370,6 +1476,18 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
                 return;
             }
         }
+
+        // insidious. absolutely hideous. disgusting.
+        for (int slot = 0; slot < dat.inventory.size(); ++slot) {
+            dat.tracker.addStateIfAbsent(slot, dat.inventory, dat.reactantState);
+            dat.tracker.addStateIfAbsent(slot, dat.inventory, dat.productState);
+        }
+        for (int slot = 0; slot < dat.tank.size(); ++slot) {
+            dat.tracker.addStateIfAbsent(slot, dat.tank, dat.reactantState);
+            dat.tracker.addStateIfAbsent(slot, dat.tank, dat.productState);
+        }
+        
+        dat.tracker.updateHasAllFields(dat.reactantState, dat.productState);
 
         System.out.println("after");
         dat.tracker.printIngProg();

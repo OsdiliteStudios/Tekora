@@ -77,9 +77,17 @@ public record ChemicalIngredient(Either<MaterialIngredient, SoluteIngredient> in
     }
 
     public boolean test(SoluteKey solute) {
-        if (isData()) {
-            SoluteKey data = asData();
-            return data.equals(solute);
+        if (isSolute()) {
+            SoluteIngredient data = asSoluteIngredient();
+            return data.value().equals(solute);
+        }
+        return false;
+    }
+
+    public boolean test(SoluteIngredient ingredient) {
+        if (isSolute()) {
+            SoluteIngredient data = asSoluteIngredient();
+            return data.equals(ingredient);
         }
         return false;
     }

@@ -2,7 +2,7 @@
   "itemGroup.tekora_machines": "Tekora Machines",
   "itemGroup.tekora_parts": "Tekora Parts",
   "itemGroup.tekora_tools": "Tekora Tools",
-  "itemGroup.tekora_fluids": "Tekora Fludis",
+  "itemGroup.tekora_fluids": "Tekora Fluids",
 
   "block.tekora.fire_clay": "Fire Clay",
   "block.tekora.fire_bricks": "Fire Bricks",
@@ -104,5 +104,6 @@
   "tekora.tooltip.data.chemical": "Solute Formula: %s, Charge: %s, Concentration: %s mol/L",
   "tekora.tooltip.liquid.amount.with.capacity": "%s / %s L",
   "tekora.tooltip.liquid.amount": "%s L",
+  "tekora.tooltip.liquid.content": "Solutes: ",
   "tekora.tooltip.liquid.molarity": "%s M"
 }

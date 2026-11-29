@@ -2,12 +2,15 @@ package net.osdilites.tekora.block.entities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,8 +60,12 @@ public class DepotEntity extends AbstractModularCraftEntity {
             inventory.extract(inventory.getResource(0), 1, transaction);
 
             if (!consumeDeployedItem) {
-                inventory.set(1, ItemResource.of(output), access.getAmount() + output.getCount());
-                transaction.commit();
+                int inserted = access.insert(ItemResource.of(output), output.getCount(), transaction);
+                if (inserted == output.getCount()) {
+                    transaction.commit();
+                } else {
+                    transaction.close();
+                }
                 return;
             }
 
@@ -78,20 +85,41 @@ public class DepotEntity extends AbstractModularCraftEntity {
                 }
 
                 int currentDamage = deployed.getDamageValue();
-                // TODO: make durability loss dependent on enchantments, if planned
                 int damageDone = 1;
+
+                if (deployed.has(DataComponents.ENCHANTMENTS)) {
+                    var unbreaking = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.UNBREAKING);
+                    int unbreakingLevel = deployed.getEnchantmentLevel(unbreaking.orElse(null));
+                    double lossChance = 1.0 / (unbreakingLevel + 1.0);
+                    damageDone = Math.random() < lossChance ? 1 : 0;
+
+                    // fortune multiplies the inserted amounts for specific recipes.
+                    
+                    // silk touch requires another field (boolean) for applier recipes. essentially checks if recipe is valid
+
+                    // note, mending would require an additional "experience" field for applying recipes,
+                    // or some way to inspect the experience dropped as loot in tandem with a datagen 
+                }
+                
                 int finalDamage = Math.min(currentDamage + damageDone, deployed.getMaxDamage());
                 deployed.setDamageValue(finalDamage);
                 // since deployed is just a copy, overwrite the changes in the actual slot
-                deployerHandler.set(0, ItemResource.of(deployed), deployerAccess.getAmount());
-
+                deployerAccess.exchange(ItemResource.of(deployed), deployerAccess.getAmount(), transaction);
+                
             } else {
-                int newAmount = Math.max(deployerAccess.getAmount() - 1, 0);
-                deployerHandler.set(0, deployerHandler.getResource(0), newAmount);
+                int extracted = deployerAccess.extract(deployerAccess.getResource(), 1, transaction);
+                if (extracted != 1) {
+                    transaction.close();
+                    return;
+                }
             }
 
-            inventory.set(1, ItemResource.of(output), access.getAmount() + output.getCount());
-            transaction.commit();
+            int inserted = access.insert(ItemResource.of(output), output.getCount(), transaction);
+            if (inserted == output.getCount()) {
+                transaction.commit();
+            } else {
+                transaction.close();
+            }
         }
     }
 
@@ -139,7 +167,7 @@ public class DepotEntity extends AbstractModularCraftEntity {
             cutTorque = val.cutTorque();
             cutConst = (torque - cutTorque) / ratedVelocity;
 
-        } else if (deployer instanceof ApplierMechanicalEntity applier) {
+        } else if (deployer instanceof ApplierMechanicalEntity) {
             DeployingRecipeInput input = new DeployingRecipeInput(itemToConvert, itemDeployed, 0);
             Optional<RecipeHolder<ApplyingRecipe>> recipe = 
                 getCurrentRecipe(TekoraRecipes.APPLYING_TYPE.get(), input);

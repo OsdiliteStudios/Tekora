@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "tekora:block/acetone"
+    "model": "tekora:item/bauxite"
   }
 }

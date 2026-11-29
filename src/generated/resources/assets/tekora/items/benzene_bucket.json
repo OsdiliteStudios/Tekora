@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "tekora:block/sulfuric_acid"
+    "model": "tekora:item/benzene_bucket"
   }
 }

@@ -25,7 +25,13 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraBlocks.DEPOT.get().asItem());
                         out.accept(TekoraBlocks.BASIN.get().asItem());
 
+                        out.accept(TekoraBlocks.STOVE_FURNACE.get().asItem());
+                        out.accept(TekoraBlocks.KILN_FURNACE.get().asItem());
+                        out.accept(TekoraBlocks.COPPER_PIPE.get().asItem());
+
                         out.accept(TekoraBlocks.STEEL_BLOCK.get().asItem());
+                        out.accept(TekoraBlocks.FIRE_BRICKS.get().asItem());
+                        out.accept(TekoraBlocks.FIRE_CLAY.get().asItem());
 
                         out.accept(TekoraItems.ALUMINUM_GEAR.get());
                         out.accept(TekoraItems.BRASS_GEAR.get());
@@ -47,7 +53,6 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraItems.CUTTER_SHAFT.get());
 
                         out.accept(TekoraItems.WRENCH.get());
-                        
                     }).build());
 
 
@@ -60,6 +65,49 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraItems.STEEL_INGOT.get());
                         out.accept(TekoraItems.STEEL_PLATE.get());
                         out.accept(TekoraItems.STEEL_ROD.get());
+                        out.accept(TekoraItems.FIRE_BRICK.get());
+                        out.accept(TekoraItems.FIRE_CLAY_BALL.get());
+                        out.accept(TekoraItems.BAUXITE.get());
+                        out.accept(TekoraItems.CINNABAR_SHARD.get());
+                        out.accept(TekoraItems.MAGNESIUM_CARBONATE.get());
+                        out.accept(TekoraItems.SODIUM_CHLORIDE.get());
+                        out.accept(TekoraItems.AMMONIUM_PHOSPHATE.get());
+                    }).build());
+
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TOOLS = CREATIVE_MODE_TABS.register("tools",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.tekora_tools"))
+                    .icon(() -> TekoraItems.STEEL_PLATE.get().asItem().getDefaultInstance())
+                    .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+                    .displayItems((param, out) -> {
+                        out.accept(TekoraItems.MERCURY_THERMOMETER.get());
+                        out.accept(TekoraItems.GALINSTAN_THERMOMETER.get());
+                        out.accept(TekoraItems.GALINSTAN_QUARTZ_THERMOMETER.get());
+                        out.accept(TekoraItems.WRENCH.get());
+                    }).build());
+
+    // TODO: maybe switch later to "Chemicals" or "Elements" or "Chemical Elements" or something
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FLUIDS = CREATIVE_MODE_TABS.register("fluids",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.tekora_fluids"))
+                    .icon(() -> TekoraItems.AMMONIA_BUCKET.get().asItem().getDefaultInstance())
+                    .withTabsBefore(TOOLS.getKey())
+                    .displayItems((param, out) -> {
+                        out.accept(TekoraItems.ACETIC_ACID_BUCKET.get());
+                        out.accept(TekoraItems.ACETONE_BUCKET.get());
+                        out.accept(TekoraItems.AMMONIA_BUCKET.get());
+                        out.accept(TekoraItems.BENZENE_BUCKET.get());
+                        out.accept(TekoraItems.BROMINE_BUCKET.get());
+                        out.accept(TekoraItems.ETHANOL_BUCKET.get());
+                        out.accept(TekoraItems.FORMIC_ACID_BUCKET.get());
+                        out.accept(TekoraItems.HYDRAZINE_BUCKET.get());
+                        out.accept(TekoraItems.HYDROGEN_FLUORIDE_BUCKET.get());
+                        out.accept(TekoraItems.HYDROGEN_PEROXIDE_BUCKET.get());
+                        out.accept(TekoraItems.METHANOL_BUCKET.get());
+                        out.accept(TekoraItems.SULFUR_DIOXIDE_BUCKET.get());
+                        out.accept(TekoraItems.SULFUR_TRIOXIDE_BUCKET.get());
+                        out.accept(TekoraItems.SULFURIC_ACID_BUCKET.get());
                     }).build());
 
     public static void register(IEventBus eventBus) {

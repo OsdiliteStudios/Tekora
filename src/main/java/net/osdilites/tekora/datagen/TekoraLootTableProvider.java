@@ -4,13 +4,19 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.osdilites.tekora.block.TekoraBlocks;
+import net.osdilites.tekora.block.basic.TekoraExperienceBlock;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachine;
+import net.osdilites.tekora.data.TekoraComponents;
+import net.osdilites.tekora.item.TekoraItems;
 
 import java.util.Set;
 
@@ -32,6 +38,13 @@ public class TekoraLootTableProvider extends BlockLootSubProvider {
         dropSelf(TekoraBlocks.MECH_TOP.get());
 
         dropSelf(TekoraBlocks.STEEL_BLOCK.get());
+        dropSelf(TekoraBlocks.FIRE_BRICKS.get());
+
+        dropSelf(TekoraBlocks.STOVE_FURNACE.get());
+
+        addOre(TekoraBlocks.BAUXITE_ORE.get(), TekoraItems.BAUXITE.get());
+
+        add(TekoraBlocks.COPPER_PIPE.get(), this::dropPipe);
 
         add(TekoraBlocks.APPLYER.get(), this::dropMechTopPart);
         add(TekoraBlocks.CRUSHER.get(), this::dropMechTopPart);
@@ -39,6 +52,15 @@ public class TekoraLootTableProvider extends BlockLootSubProvider {
         add(TekoraBlocks.PRINTER.get(), this::dropMechTopPart);
         add(TekoraBlocks.PRESS.get(), this::dropMechTopPart);
         add(TekoraBlocks.CUTTER.get(), this::dropMechTopPart);
+
+        add(TekoraBlocks.NICKEL_ORE.get(), block -> createOreDrop(block, TekoraItems.RAW_NICKEL.get()));
+        add(TekoraBlocks.TIN_ORE.get(), block -> createOreDrop(block, TekoraItems.RAW_TIN.get()));
+        add(TekoraBlocks.ZINC_ORE.get(), block -> createOreDrop(block, TekoraItems.RAW_ZINC.get()));
+        add(TekoraBlocks.LEAD_ORE.get(), block -> createOreDrop(block, TekoraItems.RAW_LEAD.get()));
+        add(TekoraBlocks.SILVER_ORE.get(), block -> createOreDrop(block, TekoraItems.RAW_SILVER.get()));
+        add(TekoraBlocks.PLATINUM_ORE.get(), block -> createOreDrop(block, TekoraItems.RAW_PLATINUM.get()));
+
+        add(TekoraBlocks.FIRE_CLAY.get(), b -> createSilkTouchDispatchTable(b, applyExplosionDecay(b, LootItem.lootTableItem(TekoraItems.FIRE_BRICK.get()))));
     }
 
     private LootTable.Builder dropMechTopPart(Block block) {
@@ -47,14 +69,27 @@ public class TekoraLootTableProvider extends BlockLootSubProvider {
 
     private LootTable.Builder dropParts(Block block, AbstractModularMachine modMech) {
         LootPool.Builder builder = LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1.0f))
                 .setRolls(ConstantValue.exactly(1.0F))
                 .add(LootItem.lootTableItem(block.asItem()));
         return LootTable.lootTable().withPool(
                 modMech.equals(TekoraBlocks.MECH_TOP.get()) ? builder : builder.add(LootItem.lootTableItem(modMech.getAssocItem())));
     }
 
+    private void addOre(Block ore, Item drop) {
+        add(ore, createOreDrop(ore, drop));
+    }
+
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return TekoraBlocks.BLOCKS.getEntries().stream().map(Holder::value)::iterator;
+    }
+
+    private LootTable.Builder dropPipe(Block pipe) {
+        LootPool.Builder builder = LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1.0f))
+                .add(LootItem.lootTableItem(pipe.asItem()))
+                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(TekoraComponents.PIPE_DURABILITY.get()));
+        return LootTable.lootTable().withPool(builder);
     }
 }

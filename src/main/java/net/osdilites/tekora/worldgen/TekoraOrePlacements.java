@@ -16,7 +16,7 @@ public class TekoraOrePlacements {
 
     public static List<PlacementModifier> commonOrePlacement(int count, PlacementModifier heightRange) {
         return orePlacement(CountPlacement.of(count), heightRange);
-        }
+    }
 
     public static List<PlacementModifier> rareOrePlacement(int rarity, PlacementModifier heightRange) {
         return orePlacement(RarityFilter.onAverageOnceEvery(rarity), heightRange);

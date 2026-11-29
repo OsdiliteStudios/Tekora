@@ -1,0 +1,54 @@
+{
+  "type": "tekora:reaction",
+  "activation_energy": 75540.0,
+  "catalyst": {
+    "catalyst": {
+      "input": {
+        "state": "SOLVATED",
+        "value": {
+          "charge": -2,
+          "formula": "SO4"
+        }
+      }
+    },
+    "energy_reduction": 10000.0
+  },
+  "d_enthalpy": 30540.0,
+  "d_entropy": 260.7,
+  "freq_factor": 2.51E8,
+  "products": [
+    {
+      "chemical": {
+        "input": "tekora:magnesium_carbonate"
+      },
+      "order": 1
+    }
+  ],
+  "reactants": [
+    {
+      "chemical": {
+        "input": {
+          "state": "SOLVATED",
+          "value": {
+            "charge": 2,
+            "formula": "Mg"
+          }
+        }
+      },
+      "order": 1
+    },
+    {
+      "chemical": {
+        "input": {
+          "state": "SOLVATED",
+          "value": {
+            "charge": -2,
+            "formula": "CO3"
+          }
+        }
+      },
+      "order": 1
+    }
+  ],
+  "solvent": "minecraft:water"
+}

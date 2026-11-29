@@ -7,14 +7,12 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -31,11 +29,11 @@ import net.osdilites.tekora.recipes.TekoraMechanicalRecipe;
 import net.osdilites.tekora.util.UtilFunctions;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
 
-public abstract class AbstractModularCraftEntity extends BlockEntity implements MenuProvider {
+public abstract class AbstractModularCraftEntity extends BlockEntity implements MenuProvider, IHeatSensitive {
     protected float temperature = -1; // K
     protected final float heatCapacity; // J/L
+    protected final float conductivity = 30f; // W/mK, 0.06 * conductivity should we switch to other cases
 
     public final ItemStacksResourceHandler inventory;
     protected final ContainerData data;
@@ -80,7 +78,7 @@ public abstract class AbstractModularCraftEntity extends BlockEntity implements 
     public void drops() {
         SimpleContainer inv = new SimpleContainer(inventory.size());
         for(int i = 0; i < inventory.size(); i++) {
-            ItemAccess itemAccess = ItemAccess.forHandlerIndex(inventory, 0);
+            ItemAccess itemAccess = ItemAccess.forHandlerIndex(inventory, i);
             inv.setItem(i, new ItemStack(itemAccess.getResource().getItem(), itemAccess.getAmount()));
         }
         if (this.level != null) Containers.dropContents(this.level, this.worldPosition, inv);
@@ -90,56 +88,75 @@ public abstract class AbstractModularCraftEntity extends BlockEntity implements 
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putFloat("modcraft.progress", progress);
-        output.putChild("modcraft.inventory", inventory);
         output.putFloat("modcraft.temperature", temperature);
+        output.putChild("modcraft.inventory", inventory);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         progress = input.getFloatOr("modcraft.progress", 0.0f);
-        input.child("modcraft.inventory").ifPresent(inventory::deserialize);
         temperature = input.getFloatOr("modcraft.temperature", 300);
+        input.child("modcraft.inventory").ifPresent(inventory::deserialize);
     }
 
     public void tick(Level pLevel, BlockPos pPos, BlockState pState) {
-        if (pLevel != null && !pLevel.isClientSide() && pLevel.getBlockEntity(pPos.above()) instanceof AbstractModularMachineEntity ent) {
-            // this calculates for "angular" acceleration specifically
-            double torque = ent.getTorque(); // determines recipe progress
-            Block block = ent.getBlockState().getBlock();
-
-            double biomeTemp = UtilFunctions.getBiomeTemperatureInK(pLevel, pPos);
-            double diff = biomeTemp - temperature;
-            double capacity = UtilFunctions.getAirHeatTransfer(pLevel);
-            // todo, figure out the formula by which temperature may be affected
-
-            String machineType = "";
-            if (block.equals(TekoraBlocks.CRUSHER.get())) {
-                machineType = TekoraMechanicalRecipe.CRUSHER;
-            } else if (block.equals(TekoraBlocks.MIXER.get())) {
-                machineType = TekoraMechanicalRecipe.MIXER;
-            } else if (block.equals(TekoraBlocks.PRESS.get())) {
-                machineType = TekoraMechanicalRecipe.PRESS;
-            } else if (block.equals(TekoraBlocks.CUTTER.get())) {
-                machineType = TekoraMechanicalRecipe.CUTTER;
-            } else if (block.equals(TekoraBlocks.APPLYER.get())) {
-                machineType = TekoraMechanicalRecipe.APPLYER;
-            } else if (block.equals(TekoraBlocks.PRINTER.get())) {
-                machineType = TekoraMechanicalRecipe.PRINTER;
+        if (pLevel != null && !pLevel.isClientSide()) {
+            // the code segment here calculates temperature behavior
+            float biomeTemp = (float) UtilFunctions.fromMcTempToKelvins(UtilFunctions.getBiomeTemperature(pLevel, pPos));
+            if (!Float.isFinite(temperature) || temperature < 0) {
+                temperature = biomeTemp;
             }
-            if (!machineType.isEmpty()) ent.addTorque(crafting(pLevel, ent, machineType, ent.getVelocity(), torque));
+            temperature += getTotalTempDiff(pLevel, pPos, biomeTemp);
+            if (pLevel.getBlockEntity(pPos.above()) instanceof AbstractModularMachineEntity ent) {
+                // this calculates for "angular" acceleration specifically
+                double torque = ent.getTorque(); // determines recipe progress
+                Block block = ent.getBlockState().getBlock();
+
+                String machineType = "";
+                if (block.equals(TekoraBlocks.CRUSHER.get())) {
+                    machineType = TekoraMechanicalRecipe.CRUSHER;
+                } else if (block.equals(TekoraBlocks.MIXER.get())) {
+                    machineType = TekoraMechanicalRecipe.MIXER;
+                } else if (block.equals(TekoraBlocks.PRESS.get())) {
+                    machineType = TekoraMechanicalRecipe.PRESS;
+                } else if (block.equals(TekoraBlocks.CUTTER.get())) {
+                    machineType = TekoraMechanicalRecipe.CUTTER;
+                } else if (block.equals(TekoraBlocks.APPLYER.get())) {
+                    machineType = TekoraMechanicalRecipe.APPLYER;
+                } else if (block.equals(TekoraBlocks.PRINTER.get())) {
+                    machineType = TekoraMechanicalRecipe.PRINTER;
+                }
+                if (!machineType.isEmpty())
+                    ent.addTorque(crafting(pLevel, ent, machineType, ent.getVelocity(), torque));
+            }
         }
     }
 
     abstract protected double crafting(Level level, AbstractModularMachineEntity ent, String type, double velocity, double torque);
 
-    protected <S extends RecipeInput, T extends Recipe<S>> Optional<RecipeHolder<T>> getCurrentRecipe(RecipeType<T> recipeType, S input) {
-        return ((ServerLevel) level).recipeAccess()
-                .getRecipeFor(recipeType, input, level);
-    }
-
     public float getProgress() {
         return progress;
+    }
+
+    @Override
+    public float getHeatCapacity() {
+        return heatCapacity;
+    }
+
+    @Override
+    public float getTemperature() {
+        return temperature;
+    }
+
+    @Override
+    public float getContactArea() {
+        return 0.6f;
+    }
+
+    @Override
+    public float getConductivity() {
+        return conductivity;
     }
 
     // BLOCK ENTITY SYNC

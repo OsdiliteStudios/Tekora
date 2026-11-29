@@ -8,19 +8,23 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.block.TekoraBlockStates;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.AbstractModularCraftEntity;
 import net.osdilites.tekora.block.entities.BasinEntity;
+import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
 import net.osdilites.tekora.block.entities.transporter.rotational.AbstractShaftConnectableBlock;
 import net.osdilites.tekora.block.entities.transporter.rotational.GearType;
@@ -28,10 +32,15 @@ import net.osdilites.tekora.block.entities.transporter.rotational.AbstractShaftC
 import net.osdilites.tekora.block.entities.thermal.AbstractThermalMachine;
 import net.minecraft.world.item.*;
 import net.osdilites.tekora.Tekora;
+import net.osdilites.tekora.data.SoluteKey;
+import net.osdilites.tekora.data.Solutes;
+import net.osdilites.tekora.fluid.TekoraFluids;
+import net.osdilites.tekora.item.tools.ThermometerItem;
 import net.osdilites.tekora.item.typical.*;
 import net.osdilites.tekora.util.TekoraShaftBody;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class TekoraItems {
   public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Tekora.MODID);
@@ -58,9 +67,16 @@ public class TekoraItems {
   public static final DeferredHolder<Item, Item> CUTTER_SHAFT = ITEMS.register("cutter_shaft", () -> new MachinePartItem("cutter_shaft", TekoraBlocks.CUTTER.get()));
 
   public static final DeferredHolder<Item, Item> STEEL_INGOT = ITEMS.register("steel_ingot", () -> new TekoraItem(true, "steel_ingot"));
+  public static final DeferredHolder<Item, Item> STEEL_DUST = ITEMS.register("steel_dust", () -> new TekoraItem(true, "steel_dust"));
   public static final DeferredHolder<Item, Item> STEEL_PLATE = ITEMS.register("steel_plate", () -> new TekoraItem(true, "steel_plate"));
+  public static final DeferredHolder<Item, Item> STEEL_ROD   = ITEMS.register("steel_rod",   () -> new TekoraItem(true, "steel_rod"));
+  public static final DeferredHolder<Item, Item> FIRE_BRICK   = ITEMS.register("fire_brick",   () -> new TekoraItem(true, "fire_brick"));
+  public static final DeferredHolder<Item, Item> FIRE_CLAY_BALL = ITEMS.register("fire_clay_ball",   () -> new TekoraItem(false, "fire_clay_ball"));
+
   public static final DeferredHolder<Item, Item> WRENCH = ITEMS.register("wrench", () -> new WrenchItem("wrench", 560));
 
+  public static final DeferredHolder<Item, Item> BAUXITE = ITEMS.register("bauxite", () -> new TekoraItem("bauxite"));
+  public static final DeferredHolder<Item, Item> CINNABAR_SHARD = ITEMS.register("cinnabar_shard", () -> new TekoraSmeltableItem("cinnabar_shard", 200));
   // public static final DeferredHolder<Item, Item> MANUSCRIPT = ITEMS.register("manuscript", ManuscriptItem::new); // a loot item intended to allow Tekora to be playable without JEI
 
   // raw ores
@@ -70,8 +86,65 @@ public class TekoraItems {
   public static final DeferredHolder<Item, Item> RAW_LEAD = ITEMS.register("raw_lead", () -> new TekoraItem("raw_lead"));
   public static final DeferredHolder<Item, Item> RAW_SILVER = ITEMS.register("raw_silver", () -> new TekoraItem("raw_silver"));
   public static final DeferredHolder<Item, Item> RAW_PLATINUM = ITEMS.register("raw_platinum", () -> new TekoraItem("raw_platinum"));
+  public static final DeferredHolder<Item, Item> MERCURY_THERMOMETER = ITEMS.register("mercury_thermometer", () -> new ThermometerItem("mercury_thermometer", -1.55f, 10.27f, MobEffects.POISON)); // uses glass, but has a random chance of poisoning the player if broken somehow
+  public static final DeferredHolder<Item, Item> GALINSTAN_THERMOMETER = ITEMS.register("galinstan_thermometer", () -> new ThermometerItem("galinstan_thermometer", -0.76f, 8.00f)); // uses borosilicate glass
+  public static final DeferredHolder<Item, Item> GALINSTAN_QUARTZ_THERMOMETER = ITEMS.register("galinstan_quartz_thermometer", () -> new ThermometerItem("galinstan_quartz_thermometer", -0.76f, 44.00f)); // uses quartz
+
+  // Bucket items for fluids
+  // Inside TekoraItems.java
+  public static final DeferredHolder<Item, BucketItem> ACETIC_ACID_BUCKET = registerBucket("acetic_acid_bucket", () -> TekoraFluids.ACETIC_ACID.getSource());
+  public static final DeferredHolder<Item, BucketItem> ACETONE_BUCKET = registerBucket("acetone_bucket", () -> TekoraFluids.ACETONE.getSource());
+  public static final DeferredHolder<Item, BucketItem> AMMONIA_BUCKET = registerBucket("ammonia_bucket", () -> TekoraFluids.AMMONIA.getSource());
+  public static final DeferredHolder<Item, BucketItem> BENZENE_BUCKET = registerBucket("benzene_bucket", () -> TekoraFluids.BENZENE.getSource());
+  public static final DeferredHolder<Item, BucketItem> BROMINE_BUCKET = registerBucket("bromine_bucket", () -> TekoraFluids.BROMINE.getSource());
+  public static final DeferredHolder<Item, BucketItem> ETHANOL_BUCKET = registerBucket("ethanol_bucket", () -> TekoraFluids.ETHANOL.getSource());
+  public static final DeferredHolder<Item, BucketItem> FORMIC_ACID_BUCKET = registerBucket("formic_acid_bucket", () -> TekoraFluids.FORMIC_ACID.getSource());
+  public static final DeferredHolder<Item, BucketItem> HYDRAZINE_BUCKET = registerBucket("hydrazine_bucket", () -> TekoraFluids.HYDRAZINE.getSource());
+  public static final DeferredHolder<Item, BucketItem> HYDROGEN_FLUORIDE_BUCKET = registerBucket("hydrogen_fluoride_bucket", () -> TekoraFluids.HYDROGEN_FLUORIDE.getSource());
+  public static final DeferredHolder<Item, BucketItem> HYDROGEN_PEROXIDE_BUCKET = registerBucket("hydrogen_peroxide_bucket", () -> TekoraFluids.HYDROGEN_PEROXIDE.getSource());
+  public static final DeferredHolder<Item, BucketItem> METHANOL_BUCKET = registerBucket("methanol_bucket", () -> TekoraFluids.METHANOL.getSource());
+  public static final DeferredHolder<Item, BucketItem> SULFUR_DIOXIDE_BUCKET = registerBucket("sulfur_dioxide_bucket", () -> TekoraFluids.SULFUR_DIOXIDE.getSource());
+  public static final DeferredHolder<Item, BucketItem> SULFUR_TRIOXIDE_BUCKET = registerBucket("sulfur_trioxide_bucket", () -> TekoraFluids.SULFUR_TRIOXIDE.getSource());
+  public static final DeferredHolder<Item, BucketItem> SULFURIC_ACID_BUCKET = registerBucket("sulfuric_acid_bucket", () -> TekoraFluids.SULFURIC_ACID.getSource());
 
   public static final DeferredHolder<Item, Item> MAGNESIUM_CARBONATE = ITEMS.register("magnesium_carbonate", () -> new CompoundItem("magnesium_carbonate", "MgCO3", 9450));
+  public static final DeferredHolder<Item, Item> MAGNESIUM_CARBONATE = ITEMS.register("magnesium_carbonate",
+          () -> new CompoundItem("magnesium_carbonate",
+                  Solutes.create()
+                          .addKey(SoluteKey.MAGNESIUM, 1)
+                          .addKey(SoluteKey.CARBONATE, 1),
+                  3.90));
+
+  public static final DeferredHolder<Item, Item> SODIUM_CHLORIDE = ITEMS.register("sodium_chloride",
+          () -> new CompoundItem("sodium_chloride",
+                  Solutes.create()
+                          .addKey(SoluteKey.SODIUM, 1)
+                          .addKey(SoluteKey.CHLORIDE, 1),
+                  4.12));
+
+  // used to craft super fertilizers, grows crops better than bone meal.
+  public static final DeferredHolder<Item, Item> AMMONIUM_PHOSPHATE = ITEMS.register("ammonium_phosphate",
+          () -> new CompoundItem("ammonium_phosphate",
+                  Solutes.create()
+                          .addKey(SoluteKey.AMMONIUM, 3)
+                          .addKey(SoluteKey.PHOSPHATE, 1),
+                  1.21));
+
+  // testing acid-base reactions
+  public static final DeferredHolder<Item, Item> SODIUM_HYDROXIDE = ITEMS.register("sodium_hydroxide",
+          () -> new CompoundItem("sodium_hydroxide",
+                  Solutes.create()
+                          .addKey(SoluteKey.SODIUM, 1)
+                          .addKey(SoluteKey.HYDROXIDE, 1),
+                  5.92));
+
+  // kiln furnace recipe
+  public static final DeferredHolder<Item, Item> ALUMINUM_OXIDE = ITEMS.register("aluminum_oxide",
+          () -> new CompoundItem("aluminum_oxide",
+                  Solutes.create()
+                          .addKey(SoluteKey.ALUMINUM, 1)
+                          .addKey(SoluteKey.OXIDE, 3),
+                  4.30));
 
   public static final DeferredHolder<Item, Item> DEBUG_ITEM = ITEMS.register("debug_item", () -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Tekora.MODID, "debug_item")))) {
     @Override
@@ -84,6 +157,10 @@ public class TekoraItems {
         Player player = pContext.getPlayer();
         if (player != null) {
           String msg = state.getBlock() + "\n";
+          if (ent instanceof IHeatSensitive sensitive) {
+            msg += "Object temperature is " + sensitive.getTemperature() + " K\n";
+          }
+
           if (ent instanceof AbstractShaftConnectableEntity rotational) {
             TekoraShaftBody body = rotational.getBody();
             // this method is unreliable
@@ -92,6 +169,7 @@ public class TekoraItems {
             msg += "Object properties " + body + "\n";
           } else if (ent instanceof AbstractModularMachineEntity modular) {
             GearType type = modular.getBlockState().getValueOrElse(TekoraBlockStates.GEAR_TYPE, GearType.NONE);
+            GearType type = modular.getBlockState().getValueOrElse(TekoraBlockStateProperties.GEAR_TYPE, GearType.NONE);
             msg += "Object has a geartype of " + type + "\n";
             msg += "Object has a velocity of " + modular.getVelocity() + "\n";
             msg += "Object has a height position of " + modular.getHeightPosition() + "\n";
@@ -108,11 +186,11 @@ public class TekoraItems {
           if (state.hasProperty(AbstractThermalMachine.LIT)) {
             msg += "Object is currently " + (state.getValue(AbstractThermalMachine.LIT) ? "" : "not ") + "lit\n";
           }
-          if (state.hasProperty(TekoraBlockStates.GEAR_TYPE)) {
-            msg += "Gear Type: " + state.getValue(TekoraBlockStates.GEAR_TYPE) + "\n";
+          if (state.hasProperty(TekoraBlockStateProperties.GEAR_TYPE)) {
+            msg += "Gear Type: " + state.getValue(TekoraBlockStateProperties.GEAR_TYPE) + "\n";
           }
-          if (state.hasProperty(TekoraBlockStates.IS_LARGE)) {
-            msg += (state.getValue(TekoraBlockStates.IS_LARGE) ? "The gear is large" : "The gear is normal sized" )+ "\n";
+          if (state.hasProperty(TekoraBlockStateProperties.IS_LARGE)) {
+            msg += (state.getValue(TekoraBlockStateProperties.IS_LARGE) ? "The gear is large" : "The gear is normal sized" )+ "\n";
           }
           player.sendSystemMessage(Component.literal(msg));
           return InteractionResult.CONSUME;
@@ -128,6 +206,13 @@ public class TekoraItems {
       super.appendHoverText(itemStack, context, display, builder, tooltipFlag);
     }
   }); // must be commented out if Tekora is released.
+
+  private static DeferredHolder<Item, BucketItem> registerBucket(String name, Supplier<? extends Fluid> fluid) {
+    return ITEMS.registerItem(name, props -> new BucketItem(
+            fluid.get(),
+            props.craftRemainder(Items.BUCKET).stacksTo(1)
+    ));
+  }
 
   public static ResourceKey<Item> getKey(Item item) {
     return BuiltInRegistries.ITEM.getResourceKey(item).orElse(null);

@@ -7,6 +7,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.mechanical.*;
+import net.osdilites.tekora.block.entities.thermal.StoveFurnaceEntity;
+import net.osdilites.tekora.block.entities.transporter.fluid.TekoraPipeEntity;
 import net.osdilites.tekora.block.entities.transporter.rotational.HandCrankEntity;
 import net.osdilites.tekora.block.entities.transporter.rotational.ShaftEntity;
 import net.osdilites.tekora.block.entities.thermal.KilnFurnaceEntity;
@@ -20,7 +22,9 @@ public class TekoraBlockEntities {
 
     public static final Supplier<BlockEntityType<HandCrankEntity>> HAND_CRANK =
             BLOCK_ENTITIES.register("hand_crank", () -> new BlockEntityType<>(HandCrankEntity::new,
-                    Set.of(TekoraBlocks.HAND_CRANK.get())));
+                    Set.of(TekoraBlocks.HAND_CRANK.get(),
+                           TekoraBlocks.SUPER_CRANK.get()
+                          )));
 
     public static final Supplier<BlockEntityType<ShaftEntity>> SHAFT =
             BLOCK_ENTITIES.register("shaft", () -> new BlockEntityType<>(ShaftEntity::new,
@@ -66,9 +70,19 @@ public class TekoraBlockEntities {
 //            BLOCK_ENTITIES.register("wooden_waterwheel", () -> new BlockEntityType<>(WaterwheelEntity.Wood::new,
 //                    Set.of(TekoraBlocks.WOODEN_WATERWHEEL.get())));
 
+
+
     public static final Supplier<BlockEntityType<KilnFurnaceEntity>> KILN_FURNACE =
             BLOCK_ENTITIES.register("kiln_furnace", () -> new BlockEntityType<>(KilnFurnaceEntity::new,
                     Set.of(TekoraBlocks.KILN_FURNACE.get())));
+
+    public static final Supplier<BlockEntityType<StoveFurnaceEntity>> STOVE_FURNACE =
+            BLOCK_ENTITIES.register("stove_furnace", () -> new BlockEntityType<>(StoveFurnaceEntity::new,
+                    Set.of(TekoraBlocks.STOVE_FURNACE.get())));
+
+    public static final Supplier<BlockEntityType<TekoraPipeEntity>> PIPE =
+            BLOCK_ENTITIES.register("tekora_pipe", () -> new BlockEntityType<>(TekoraPipeEntity::new,
+                    Set.of(TekoraBlocks.COPPER_PIPE.get())));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

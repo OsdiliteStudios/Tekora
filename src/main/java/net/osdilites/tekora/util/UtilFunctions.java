@@ -1,8 +1,13 @@
 package net.osdilites.tekora.util;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -92,28 +97,35 @@ public class UtilFunctions {
         return 1.013;
     }
 
-    public static double getAirHeatTransfer(Level level) { // J/g K
+    public static float getHeatTransferCoeff(Level level) { // W^2/m K
         if (level != null && !level.isClientSide()) {
             ResourceKey<Level> type = level.dimension();
             if (type.equals(Level.OVERWORLD)) {
-                return 1005;
+                return 0.01f;
             } else if (type.equals(Level.NETHER)) {
-                return 1200;
+                return 0.025f;
             } else if (type.equals(Level.END)) {
-                return 1500;
+                return 0.002f;
             } else {
                 // todo, use dimension jsons to find value.
             }
 
         }
         return 0;
+
+    }
+    @Deprecated
+    public static double getAirHeatTransfer(Level level) {
+        return getHeatTransferCoeff(level);
     }
 
+    @Deprecated
     public static double getBiomeTemperatureInK(Level level, BlockPos pos) {
-        if (level != null && !level.isClientSide()) {
-            return fromMcTempToKelvins(level.getBiome(pos).value().getBaseTemperature());
-        }
-        return 300;
+        return fromMcTempToKelvins(getBiomeTemperature(level, pos));
+    }
+
+    public static double getBiomeTemperature(Level level, BlockPos pos) {
+        return Math.max(level.getBiome(pos).value().getBaseTemperature(), -10.926);
     }
 
     public static double getAirResTorque(Level level, double radius, double velocity) {
@@ -155,5 +167,16 @@ public class UtilFunctions {
             // todo, use JSON to derive the value
         }
         return 1;
+    }
+
+    /// Useful for block entities that accept water bottles as fluid input.
+    public static boolean isWaterBottle(ItemStack itemStack) {
+        // TODO, change this to work for any future generated fluid bottles
+        // add an additional parameter to check if itemStack contains fluid argument
+        if ( itemStack.getItem() instanceof PotionItem ) {
+            PotionContents potionContents = ((PotionContents)itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY));
+            return potionContents.is(Potions.WATER);
+        }
+        return false;
     }
 }

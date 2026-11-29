@@ -3,8 +3,10 @@ package net.osdilites.tekora.block.entities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -78,8 +80,13 @@ public class DepotEntity extends AbstractModularCraftEntity {
                     // revert changes by extract(), but not set()
                     transaction.close();
 
-                    // TODO need some way to explicitly indicate to the player
-                    // when an applier stops works because of no durability
+                    if (!level.isClientSide() && level.getGameTime() % 60 == 0) {
+                        float x = deployer.getBlockPos().getX() + 0.5f;
+                        float y = deployer.getBlockPos().getY() + 1.05f;
+                        float z = deployer.getBlockPos().getZ() + 0.5f;
+                        int count = 8;
+                        ((ServerLevel) level).sendParticles(ParticleTypes.ANGRY_VILLAGER, x, y, z, count, 0.5, 0, 0.5, 0.0025);
+                    }
 
                     return;
                 }

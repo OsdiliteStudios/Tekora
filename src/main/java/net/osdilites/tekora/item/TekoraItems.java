@@ -20,7 +20,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
-import net.osdilites.tekora.block.TekoraBlockStates;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.AbstractModularCraftEntity;
 import net.osdilites.tekora.block.entities.BasinEntity;
@@ -107,7 +106,6 @@ public class TekoraItems {
   public static final DeferredHolder<Item, BucketItem> SULFUR_TRIOXIDE_BUCKET = registerBucket("sulfur_trioxide_bucket", () -> TekoraFluids.SULFUR_TRIOXIDE.getSource());
   public static final DeferredHolder<Item, BucketItem> SULFURIC_ACID_BUCKET = registerBucket("sulfuric_acid_bucket", () -> TekoraFluids.SULFURIC_ACID.getSource());
 
-  public static final DeferredHolder<Item, Item> MAGNESIUM_CARBONATE = ITEMS.register("magnesium_carbonate", () -> new CompoundItem("magnesium_carbonate", "MgCO3", 9450));
   public static final DeferredHolder<Item, Item> MAGNESIUM_CARBONATE = ITEMS.register("magnesium_carbonate",
           () -> new CompoundItem("magnesium_carbonate",
                   Solutes.create()
@@ -168,7 +166,6 @@ public class TekoraItems {
             msg += (rotational.isBodyTicker() ? " and ticks the body\n" : "\n");
             msg += "Object properties " + body + "\n";
           } else if (ent instanceof AbstractModularMachineEntity modular) {
-            GearType type = modular.getBlockState().getValueOrElse(TekoraBlockStates.GEAR_TYPE, GearType.NONE);
             GearType type = modular.getBlockState().getValueOrElse(TekoraBlockStateProperties.GEAR_TYPE, GearType.NONE);
             msg += "Object has a geartype of " + type + "\n";
             msg += "Object has a velocity of " + modular.getVelocity() + "\n";

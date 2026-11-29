@@ -37,7 +37,8 @@ public class TekoraTags {
     public static class Entities {
         public static final TagKey<EntityType<?>> OXYGEN_LETHAL = tekoraTag("poisonedby/oxygen"); // this is for Tekora Space
 
-        public static final TagKey<EntityType<?>> SO2_LETHAL = tekoraTag("poisonedby/so2");
+        public static final TagKey<EntityType<?>> SO2_LETHAL = tekoraTag("poisonedby/sulfur_dioxide");
+        public static final TagKey<EntityType<?>> SULFURIC_ACID_LETHAL = tekoraTag("poisonedby/sulfuric_acid");
 
         private static TagKey<EntityType<?>> tekoraTag(String name) {
             return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Tekora.MODID, name));

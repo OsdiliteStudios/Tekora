@@ -113,7 +113,7 @@ public class TekoraBlocks {
 
     public static final DeferredHolder<Block, Block> STEEL_BLOCK = createBlock(
         "steel_block",
-        () -> new TekoraBaseBlock("steel_block")
+        () -> new TekoraBaseBlock("steel_block"));
     // custom ore metals
     public static final DeferredHolder<Block, TekoraExperienceBlock> NICKEL_ORE = createBlock(
             "nickel_ore",
@@ -125,14 +125,14 @@ public class TekoraBlocks {
     );
     public static final DeferredHolder<Block, Block> FIRE_BRICKS = createBlock(
             "fire_bricks",
-            () -> new TekoraBaseBlock("fire_bricks")
+            () -> new TekoraBaseBlock("fire_bricks"));
     public static final DeferredHolder<Block, TekoraExperienceBlock> SILVER_ORE = createBlock(
             "silver_ore",
             () -> new TekoraExperienceBlock("silver_ore", 3.0f, 3.0f)
     );
     public static final DeferredHolder<Block, Block> FIRE_CLAY = createBlock(
             "fire_clay",
-            () -> new TekoraBaseBlock("fire_clay")
+            () -> new TekoraBaseBlock("fire_clay"));
     public static final DeferredHolder<Block, TekoraExperienceBlock> TIN_ORE = createBlock(
             "tin_ore",
             () -> new TekoraExperienceBlock("tin_ore", 3.0f, 3.0f)

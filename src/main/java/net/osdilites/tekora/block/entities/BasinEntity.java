@@ -223,8 +223,8 @@ public class BasinEntity extends AbstractModularCraftEntity {
                 products.clear();
                 state.clear();
                 return 0;
-            }        
-            
+            }
+
             ReactionRecipe accessedRec = recipe.get().value();
 
             ReactionContext context = new ReactionContext();
@@ -392,7 +392,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
             case ChemicalFluidType.BOTTLE_VOLUME:
                 transaction.commit();
                 break;
-            default:   
+            default:
             }
         }
     }
@@ -410,10 +410,10 @@ public class BasinEntity extends AbstractModularCraftEntity {
             // todo, expand upon this mechanism by which a tank could be emptied.
             // TODO, consider if the code here is compatible for both items and machines (pipes?)
 
-            int fluidMoved = ResourceHandlerUtil.move(tank, itemCapability, 
-                fluidResource -> itemCapability.getResource(0).isEmpty() || itemCapability.getResource(0).is(fluidResource.getFluidType()), 
+            int fluidMoved = ResourceHandlerUtil.move(tank, itemCapability,
+                fluidResource -> itemCapability.getResource(0).isEmpty() || itemCapability.getResource(0).is(fluidResource.getFluidType()),
                 FluidType.BUCKET_VOLUME, transaction);
-            
+
             // case fallthrough is intentional
             switch(fluidMoved) {
             case ChemicalFluidType.BOTTLE_VOLUME:
@@ -450,7 +450,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
                 && ItemAccess.forHandlerIndex(inventory, FLUID_INPUT_SLOT).getCapability(Capabilities.Fluid.ITEM).getAmountAsInt(0) != 0;
     }
 
-    @Override 
+    @Override
     public void tick(Level pLevel, BlockPos pPos, BlockState pState) {
         super.tick(pLevel, pPos, pState);
 

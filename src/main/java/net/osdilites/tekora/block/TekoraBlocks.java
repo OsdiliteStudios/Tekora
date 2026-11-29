@@ -1,9 +1,11 @@
 package net.osdilites.tekora.block;
 
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -32,7 +34,7 @@ public class TekoraBlocks {
             createBlock("steel_shaft", () -> new Shaft("steel_shaft", ShaftEntity.STEEL_I));
     public static final DeferredHolder<Block, HandCrank> HAND_CRANK =
             createBlock("hand_crank", () -> new HandCrank("hand_crank", 1));
-    public static final DeferredHolder<Block, HandCrank> SUPER_CRANK = 
+    public static final DeferredHolder<Block, HandCrank> SUPER_CRANK =
             createBlock("super_crank", () -> new HandCrank("super_crank", 4, HandCrankEntity.SUPER_FORCE_COEFF));
 
     // mech attachments
@@ -98,7 +100,7 @@ public class TekoraBlocks {
             BLOCKS.register("sulfur_trioxide", () -> new ChemicalLiquidBlock(TekoraFluids.SULFUR_TRIOXIDE.getSource(), "sulfur_trioxide"));
 
     // public static final DeferredBlock<Block> STEEL_BLOCK = BLOCKS.register(
-    //     "steel_block", 
+    //     "steel_block",
     //     registryName -> new Block(BlockBehaviour.Properties.of()
     //     .setId(ResourceKey.create(Registries.BLOCK, registryName))
     //     .destroyTime(4.f)
@@ -110,18 +112,40 @@ public class TekoraBlocks {
             () -> new TekoraExperienceBlock("bauxite_ore", 2.0f, 1.0f));
 
     public static final DeferredHolder<Block, Block> STEEL_BLOCK = createBlock(
-        "steel_block", 
-        () -> new TekoraBaseBlock("steel_block")
+        "steel_block",
+        () -> new TekoraBaseBlock("steel_block"));
+    // custom ore metals
+    public static final DeferredHolder<Block, TekoraExperienceBlock> NICKEL_ORE = createBlock(
+            "nickel_ore",
+            () -> new TekoraExperienceBlock("nickel_ore", 3.0f, 3.0f)
+    );
+    public static final DeferredHolder<Block, TekoraExperienceBlock> ZINC_ORE = createBlock(
+            "zinc_ore",
+            () -> new TekoraExperienceBlock("zinc_ore", 3.0f, 3.0f)
     );
     public static final DeferredHolder<Block, Block> FIRE_BRICKS = createBlock(
             "fire_bricks",
-            () -> new TekoraBaseBlock("fire_bricks")
+            () -> new TekoraBaseBlock("fire_bricks"));
+    public static final DeferredHolder<Block, TekoraExperienceBlock> SILVER_ORE = createBlock(
+            "silver_ore",
+            () -> new TekoraExperienceBlock("silver_ore", 3.0f, 3.0f)
     );
     public static final DeferredHolder<Block, Block> FIRE_CLAY = createBlock(
             "fire_clay",
-            () -> new TekoraBaseBlock("fire_clay")
+            () -> new TekoraBaseBlock("fire_clay"));
+    public static final DeferredHolder<Block, TekoraExperienceBlock> TIN_ORE = createBlock(
+            "tin_ore",
+            () -> new TekoraExperienceBlock("tin_ore", 3.0f, 3.0f)
     );
-        
+    public static final DeferredHolder<Block, TekoraExperienceBlock> LEAD_ORE = createBlock(
+            "lead_ore",
+            () -> new TekoraExperienceBlock("lead_ore", 3.0f, 3.0f)
+    );
+    public static final DeferredHolder<Block, TekoraExperienceBlock> PLATINUM_ORE = createBlock(
+            "platinum_ore",
+            () -> new TekoraExperienceBlock("platinum_ore", 4.0f, 3.0f)
+    );
+
     private static <T extends Block> DeferredHolder<Block, T> createBlock(String name, Supplier<T> block) {
         DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
         TekoraItems.ITEMS.registerSimpleBlockItem(ret, Item.Properties::useBlockDescriptionPrefix);

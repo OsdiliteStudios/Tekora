@@ -174,7 +174,7 @@ public class UtilFunctions {
         // TODO, change this to work for any future generated fluid bottles
         // add an additional parameter to check if itemStack contains fluid argument
         if ( itemStack.getItem() instanceof PotionItem ) {
-            PotionContents potionContents = ((PotionContents)itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY)); 
+            PotionContents potionContents = ((PotionContents)itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY));
             return potionContents.is(Potions.WATER);
         }
         return false;

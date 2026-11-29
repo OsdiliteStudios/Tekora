@@ -78,6 +78,13 @@ public class TekoraItems {
   public static final DeferredHolder<Item, Item> CINNABAR_SHARD = ITEMS.register("cinnabar_shard", () -> new TekoraSmeltableItem("cinnabar_shard", 200));
   // public static final DeferredHolder<Item, Item> MANUSCRIPT = ITEMS.register("manuscript", ManuscriptItem::new); // a loot item intended to allow Tekora to be playable without JEI
 
+  // raw ores
+  public static final DeferredHolder<Item, Item> RAW_NICKEL = ITEMS.register("raw_nickel", () -> new TekoraItem("raw_nickel"));
+  public static final DeferredHolder<Item, Item> RAW_TIN = ITEMS.register("raw_tin", () -> new TekoraItem("raw_tin"));
+  public static final DeferredHolder<Item, Item> RAW_ZINC = ITEMS.register("raw_zinc", () -> new TekoraItem("raw_zinc"));
+  public static final DeferredHolder<Item, Item> RAW_LEAD = ITEMS.register("raw_lead", () -> new TekoraItem("raw_lead"));
+  public static final DeferredHolder<Item, Item> RAW_SILVER = ITEMS.register("raw_silver", () -> new TekoraItem("raw_silver"));
+  public static final DeferredHolder<Item, Item> RAW_PLATINUM = ITEMS.register("raw_platinum", () -> new TekoraItem("raw_platinum"));
   public static final DeferredHolder<Item, Item> MERCURY_THERMOMETER = ITEMS.register("mercury_thermometer", () -> new ThermometerItem("mercury_thermometer", -1.55f, 10.27f, MobEffects.POISON)); // uses glass, but has a random chance of poisoning the player if broken somehow
   public static final DeferredHolder<Item, Item> GALINSTAN_THERMOMETER = ITEMS.register("galinstan_thermometer", () -> new ThermometerItem("galinstan_thermometer", -0.76f, 8.00f)); // uses borosilicate glass
   public static final DeferredHolder<Item, Item> GALINSTAN_QUARTZ_THERMOMETER = ITEMS.register("galinstan_quartz_thermometer", () -> new ThermometerItem("galinstan_quartz_thermometer", -0.76f, 44.00f)); // uses quartz

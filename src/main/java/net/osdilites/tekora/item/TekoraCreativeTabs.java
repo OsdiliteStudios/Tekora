@@ -51,6 +51,8 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraItems.PRESS_SHAFT.get());
                         out.accept(TekoraItems.INK_PRESS_SHAFT.get());
                         out.accept(TekoraItems.CUTTER_SHAFT.get());
+
+                        out.accept(TekoraItems.WRENCH.get());
                     }).build());
 
 

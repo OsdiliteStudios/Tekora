@@ -82,10 +82,17 @@ public class TekoraModelProvider extends ModelProvider {
 
         itemModels.generateFlatItem(TekoraItems.DEBUG_ITEM.get(), ModelTemplates.FLAT_ITEM);
 
+        itemModels.generateFlatItem(TekoraItems.RAW_TIN.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(TekoraItems.RAW_ZINC.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(TekoraItems.RAW_NICKEL.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(TekoraItems.RAW_LEAD.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(TekoraItems.RAW_SILVER.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(TekoraItems.RAW_PLATINUM.get(), ModelTemplates.FLAT_ITEM);
         generateThermometerModel(itemModels, (ThermometerItem)TekoraItems.MERCURY_THERMOMETER.get());
         generateThermometerModel(itemModels, (ThermometerItem)TekoraItems.GALINSTAN_THERMOMETER.get());
         generateThermometerModel(itemModels, (ThermometerItem)TekoraItems.GALINSTAN_QUARTZ_THERMOMETER.get());
 
+        // blockModels.createTrivialCube(ModBlocks.BAUXITE_ORE.get());
         blockModels.createTrivialCube(TekoraBlocks.BAUXITE_ORE.get());
     }
     

@@ -74,6 +74,25 @@ public record Solutes(@NotNull Map<SoluteKey, Double> dataMap) {
         for (var entry : dataMap.entrySet()) {
             int charge = entry.getKey().charge();
             String formula = entry.getKey().formula();
+            StringBuilder newFormula = new StringBuilder();
+            for (char c : formula.toCharArray()) {
+                if (c >= '0' && c <= '9') {
+                    newFormula.append(switch (c) {
+                        case '1' -> '\u2081';
+                        case '2' -> '\u2082';
+                        case '3' -> '\u2083';
+                        case '4' -> '\u2084';
+                        case '5' -> '\u2085';
+                        case '6' -> '\u2086';
+                        case '7' -> '\u2087';
+                        case '8' -> '\u2088';
+                        case '9' -> '\u2089';
+                        default -> '\u2080';
+                    });
+                } else {
+                    newFormula.append(c);
+                }
+            }
             if (charge != 0) {
                 StringBuilder num = new StringBuilder(charge > 0 ? "\u207A" : "\u207B");
                 charge = Math.abs(charge);
@@ -95,12 +114,13 @@ public record Solutes(@NotNull Map<SoluteKey, Double> dataMap) {
                         charge /= 10;
                     }
                 }
-                if (formula.length() > 2 || (formula.charAt(1) >= 'A' && formula.charAt(1) <= 'Z') || (formula.charAt(1) >= '0' || formula.charAt(1) <= '9')) {
-                    formula = "(" + formula + ")";
+                if (formula.length() > 2 || (formula.charAt(1) >= 'A' && formula.charAt(1) <= 'Z') || (formula.charAt(1) >= '0' && formula.charAt(1) <= '9')) {
+                    newFormula.insert(0, '(');
+                    newFormula.append(')');
                 }
-                formula += num;
+                newFormula.append(num);
             }
-            tooltip.add(Component.translatable("tekora.tooltip.data.chemical", formula, entry.getValue()));
+            tooltip.add(Component.translatable("tekora.tooltip.data.chemical", newFormula.toString(), entry.getValue()));
         }
     }
 

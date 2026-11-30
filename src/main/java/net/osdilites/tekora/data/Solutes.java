@@ -11,12 +11,27 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public record Solutes(@NotNull Map<SoluteKey, Double> dataMap) {
-    // TODO, fix encoding error "Not a string" so fluids with solutes can actually save
+    // TODO, optimize serialization?
+
+    // unbounded map can't be serialized to a string to send to client, so have an intermediate record instead
+    private record SoluteEntry(SoluteKey key, Double amt) {
+        public static final Codec<SoluteEntry> CODEC = RecordCodecBuilder.create((
+            instance) -> instance.group(
+                SoluteKey.CODEC.fieldOf("key").forGetter(SoluteEntry::key),
+                Codec.DOUBLE.fieldOf("amt").forGetter(SoluteEntry::amt)
+            ).apply(instance, SoluteEntry::new)); 
+    }
+
     public static final Codec<Solutes> CODEC = RecordCodecBuilder.create((
             instance) -> instance.group(
-            Codec.unboundedMap(SoluteKey.CODEC, Codec.DOUBLE).fieldOf("solutes").forGetter(Solutes::dataMap)
+            // Codec.unboundedMap(SoluteKey.CODEC, Codec.DOUBLE).fieldOf("solutes").forGetter(Solutes::dataMap)
+            SoluteEntry.CODEC.listOf().xmap(
+                (entries) -> entries.stream().collect(Collectors.toMap(SoluteEntry::key, SoluteEntry::amt)), 
+                (map) -> map.entrySet().stream().map((e) -> new SoluteEntry(e.getKey(), e.getValue())).toList()
+            ).fieldOf("solutes").forGetter(Solutes::dataMap)
     ).apply(instance, Solutes::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Solutes> STREAM_CODEC =

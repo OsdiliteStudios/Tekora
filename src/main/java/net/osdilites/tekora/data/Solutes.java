@@ -72,7 +72,35 @@ public record Solutes(@NotNull Map<SoluteKey, Double> dataMap) {
 
     public void modifyTooltip(List<Component> tooltip) {
         for (var entry : dataMap.entrySet()) {
-            tooltip.add(Component.translatable("tekora.tooltip.data.chemical", entry.getKey().formula(), entry.getKey().charge(), entry.getValue()));
+            int charge = entry.getKey().charge();
+            String formula = entry.getKey().formula();
+            if (charge != 0) {
+                StringBuilder num = new StringBuilder(charge > 0 ? "\u207A" : "\u207B");
+                charge = Math.abs(charge);
+                if (charge > 1) {
+                    while (charge > 0) {
+                        int temp = charge % 10;
+                        num.insert(0, switch(temp) {
+                            case 1 -> '\u00B9';
+                            case 2 -> '\u00B2';
+                            case 3 -> '\u00B3';
+                            case 4 -> '\u2074';
+                            case 5 -> '\u2075';
+                            case 6 -> '\u2076';
+                            case 7 -> '\u2077';
+                            case 8 -> '\u2078';
+                            case 9 -> '\u2079';
+                            default -> '\u2070';
+                        });
+                        charge /= 10;
+                    }
+                }
+                if (formula.length() > 2 || (formula.charAt(1) >= 'A' && formula.charAt(1) <= 'Z') || (formula.charAt(1) >= '0' || formula.charAt(1) <= '9')) {
+                    formula = "(" + formula + ")";
+                }
+                formula += num;
+            }
+            tooltip.add(Component.translatable("tekora.tooltip.data.chemical", formula, entry.getValue()));
         }
     }
 

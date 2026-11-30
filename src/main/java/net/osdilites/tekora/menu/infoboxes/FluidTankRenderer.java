@@ -15,6 +15,10 @@ import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.osdilites.tekora.Tekora;
+import net.osdilites.tekora.data.SoluteKey;
+import net.osdilites.tekora.data.Solutes;
+import net.osdilites.tekora.data.TekoraComponents;
+import org.jspecify.annotations.NonNull;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -64,13 +68,11 @@ public class FluidTankRenderer {
     private int getScaledAmount(FluidStack fluidStack) {
         int amount = fluidStack.getAmount();
         int scaledAmount = (amount * height) / (int)capacity;
-
-        if (amount > 0 && scaledAmount < MIN_FLUID_HEIGHT) {
-            scaledAmount = MIN_FLUID_HEIGHT;
+        
+        if (amount > 0) {
+            scaledAmount = Math.clamp(scaledAmount, MIN_FLUID_HEIGHT, height);
         }
-        if (scaledAmount > height) {
-            scaledAmount = height;
-        }
+        
         return scaledAmount;
     }
 
@@ -99,7 +101,6 @@ public class FluidTankRenderer {
             if (fluidType.isSame(Fluids.EMPTY)) {
                 tooltip.add(Component.translatable("tekora.tooltip.liquid.empty"));
                 tooltip.add(Component.translatable("tekora.tooltip.liquid.amount.with.capacity", 0, nf.format(capacity)).withStyle(ChatFormatting.GRAY));
-                // todo, include compoundTags here
                 return tooltip;
             }
 
@@ -107,7 +108,7 @@ public class FluidTankRenderer {
             tooltip.add(displayName);
 
             long amount = fluidStack.getAmount();
-            long milliBuckets = (amount * 500) / FluidType.BUCKET_VOLUME;
+            long milliBuckets = (amount * 1000) / FluidType.BUCKET_VOLUME;
 
             if (tooltipMode == TooltipMode.SHOW_AMOUNT_AND_CAPACITY) {
                 MutableComponent amountString = Component.translatable("tekora.tooltip.liquid.amount.with.capacity", nf.format(milliBuckets), nf.format(capacity));
@@ -121,6 +122,32 @@ public class FluidTankRenderer {
         }
 
         return tooltip;
+    }
+
+    private static @NonNull StringBuilder getChargeStr(SoluteKey key) {
+        int charge = key.charge();
+        StringBuilder chargeStr = new StringBuilder();
+        if (charge != 0) {
+            int absCharge = Math.abs(charge);
+            while (absCharge > 0) {
+                int temp = absCharge % 10;
+                chargeStr.insert(0, switch (temp) {
+                    case 1 -> "\u00B9";
+                    case 2 -> "\u00B2";
+                    case 3 -> "\u00B3";
+                    case 4 -> "\u2074";
+                    case 5 -> "\u2075";
+                    case 6 -> "\u2076";
+                    case 7 -> "\u2077";
+                    case 8 -> "\u2078";
+                    case 9 -> "\u2079";
+                    default -> "\u2070";
+                });
+                absCharge /= 10;
+            }
+            chargeStr.append(charge > 0 ? "\u207A" : "\u207B");
+        }
+        return chargeStr;
     }
 
     public int getWidth() {

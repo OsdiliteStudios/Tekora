@@ -16,6 +16,7 @@ import net.osdilites.tekora.item.typical.CompoundItem;
 import net.osdilites.tekora.recipes.ingredient.Catalyst;
 import net.osdilites.tekora.recipes.ingredient.Chemical;
 import net.osdilites.tekora.recipes.ingredient.ChemicalIngredient;
+import net.osdilites.tekora.recipes.ingredient.SoluteIngredient;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -97,16 +98,17 @@ public record ReactionRecipeInput(Map<ChemicalIngredient, Double> inputs, double
         // note, the reason we are starting with 4 hashmaps before merging into one is because
         // using equals() on any ingredient classes might be unsafe.
         for (var pair : items.entrySet()) {
-            ingredients.put(ChemicalIngredient.of(new ItemStack(pair.getKey())), pair.getValue());
+            ingredients.put(ChemicalIngredient.of(pair.getKey()), pair.getValue());
         }
         for (var pair : fluids.entrySet()) {
             ingredients.put(ChemicalIngredient.of(pair.getKey()), pair.getValue());
         }
         for (var pair : solidSolutes.entrySet()) {
-            ingredients.put(ChemicalIngredient.solidSolute(pair.getKey()), pair.getValue());
+            // todo, sort this in a more respectible way
+            ingredients.put(ChemicalIngredient.of(pair.getKey(), SoluteIngredient.SOLID), pair.getValue());
         }
         for (var pair : liquidSolutes.entrySet()) {
-            ingredients.put(ChemicalIngredient.liquidSolute(pair.getKey()), pair.getValue());
+            ingredients.put(ChemicalIngredient.of(pair.getKey(), SoluteIngredient.SOLVATED), pair.getValue());
         }
         return volume;
     }

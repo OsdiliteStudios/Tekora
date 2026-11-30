@@ -241,7 +241,6 @@ public class ShaftEntity extends AbstractShaftConnectableEntity {
     public void setChanged() {
         super.setChanged();
         BlockState state = getBlockState();
-        System.out.println("setChanged called for state" + state);
         if (body != null && state.hasProperty(TekoraBlockStateProperties.GEAR_TYPE) && state.hasProperty(BlockStateProperties.AXIS)) {
             GearType gearType = state.getValue(TekoraBlockStateProperties.GEAR_TYPE);
             double added = state.getValueOrElse(TekoraBlockStateProperties.IS_LARGE, false) ? gearType.getLargeMoment() : gearType.getSmallMoment();

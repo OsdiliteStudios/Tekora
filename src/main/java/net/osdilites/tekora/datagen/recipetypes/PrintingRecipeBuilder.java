@@ -1,22 +1,36 @@
 package net.osdilites.tekora.datagen.recipetypes;
 
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.osdilites.tekora.recipes.PrintingRecipe;
 
-public class PrintingRecipeBuilder extends DepotRecipeBuilder {
+public class PrintingRecipeBuilder extends AbstractTekoraRecipeBuilder {
+    private final RecipeCategory category;
+    private final Ingredient ingredient;
+    private final ItemStackTemplate result;
+    private final double cutTorque;
+    private final double ratedVelocity;
     protected final int experience;
 
     protected PrintingRecipeBuilder(RecipeCategory category, Ingredient ingredient, ItemStackTemplate result, double cutTorque, double ratedVelocity) {
-        super(category, ingredient, result, cutTorque, ratedVelocity);
+        this.category = category;
+        this.ingredient = ingredient;
+        this.result = result;
+        this.cutTorque = cutTorque;
+        this.ratedVelocity = ratedVelocity;
         this.experience = 0; // TODO, maybe have experience for printing in the future
+    }
+
+    @Override
+    public ResourceKey<Recipe<?>> defaultId() {
+        return RecipeBuilder.getDefaultRecipeId(result);
     }
 
     public static PrintingRecipeBuilder printingBuilder(RecipeCategory category, Ingredient ingredient, Item result, double cutTorque, double ratedVelocity) {

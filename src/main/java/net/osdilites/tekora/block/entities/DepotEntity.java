@@ -152,7 +152,7 @@ public class DepotEntity extends AbstractModularCraftEntity {
             
             // TODO: without the "experience" field in printing_test.json, does a recipe match?
             Optional<RecipeHolder<PrintingRecipe>> recipe = 
-                getCurrentRecipe(TekoraRecipes.PRINTING_TYPE.get(), input);
+                TekoraRecipes.getCurrentRecipe((ServerLevel) level, TekoraRecipes.PRINTING_TYPE.get(), input);
 
             if (!recipe.isPresent()) {
                 this.progress = 0;
@@ -177,7 +177,7 @@ public class DepotEntity extends AbstractModularCraftEntity {
         } else if (deployer instanceof ApplierMechanicalEntity) {
             DeployingRecipeInput input = new DeployingRecipeInput(itemToConvert, itemDeployed, 0);
             Optional<RecipeHolder<ApplyingRecipe>> recipe = 
-                getCurrentRecipe(TekoraRecipes.APPLYING_TYPE.get(), input);
+                TekoraRecipes.getCurrentRecipe((ServerLevel) level, TekoraRecipes.APPLYING_TYPE.get(), input);
             
             if (!recipe.isPresent()) {
                 this.progress = 0;
@@ -241,7 +241,7 @@ public class DepotEntity extends AbstractModularCraftEntity {
         }
 
         DepotRecipeInput input = new DepotRecipeInput(this.inventory.getResource(0).toStack(), type);
-        Optional<RecipeHolder<DepotRecipe>> recipe = getCurrentRecipe(TekoraRecipes.DEPOT_TYPE.get(), input);
+        Optional<RecipeHolder<DepotRecipe>> recipe = TekoraRecipes.getCurrentRecipe((ServerLevel) level, TekoraRecipes.DEPOT_TYPE.get(), input);
         if (recipe.isPresent()) {
             DepotRecipe val = recipe.get().value();
             ItemStack output = val.assemble(input);

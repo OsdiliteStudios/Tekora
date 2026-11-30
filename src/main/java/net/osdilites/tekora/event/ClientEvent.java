@@ -1,6 +1,8 @@
 package net.osdilites.tekora.event;
 
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.resources.Identifier;
@@ -11,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
@@ -18,6 +21,8 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelLoader;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
+import net.osdilites.tekora.fluid.TekoraFluids;
+import net.osdilites.tekora.menu.screens.StoveFurnaceScreen;
 import net.osdilites.tekora.renderers.*;
 import net.osdilites.tekora.menu.DeployerMenu;
 import net.osdilites.tekora.menu.TekoraMenus;
@@ -64,6 +69,7 @@ public class ClientEvent {
         registerModularUpDown(event, TekoraBlockEntities.PRESS.get(), PRESS_SHAFT, PRESS_SHAFT_KEY);
 
         event.registerBlockEntityRenderer(TekoraBlockEntities.DEPOT.get(), DepotRenderer::new);
+        event.registerBlockEntityRenderer(TekoraBlockEntities.BASIN.get(), BasinRenderer::new);
 
         registerWithGearPart(event, TekoraBlockEntities.TOP_MECH.get());
     }
@@ -94,6 +100,38 @@ public class ClientEvent {
         event.register(TekoraMenus.DEPOT_MENU.get(), DepotScreen::new);
         event.register(TekoraMenus.KILN_FURNACE_MENU.get(), KilnFurnaceScreen::new);
         event.register(TekoraMenus.PRINTER_MENU.get(), DeployerScreen::new);
+        event.register(TekoraMenus.STOVE_FURNACE_MENU.get(), StoveFurnaceScreen::new);
+    }
+
+    /// Color is in 0xAARRGGBB order
+    private static FluidModel.Unbaked createDefaultFluidModel(int hexColor) {
+        return new FluidModel.Unbaked(
+            new Material(Identifier.withDefaultNamespace("block/water_still")),
+            new Material(Identifier.withDefaultNamespace("block/water_flow")),
+            new Material(Identifier.withDefaultNamespace("block/water_overlay")),
+            state -> hexColor);
+    }
+
+    @SubscribeEvent 
+    public static void registerFluidModels(RegisterFluidModelsEvent event) {
+        registerChemicalModel(event, 0x66E8F0E8, TekoraFluids.ACETIC_ACID);
+        registerChemicalModel(event, 0x4DF0F8FF, TekoraFluids.ACETONE);
+        registerChemicalModel(event, 0x59D8F4FF, TekoraFluids.AMMONIA);
+        registerChemicalModel(event, 0x66F5F2DC, TekoraFluids.BENZENE);
+        registerChemicalModel(event, 0xE67A1C12, TekoraFluids.BROMINE);
+        registerChemicalModel(event, 0x55EBF5FB, TekoraFluids.ETHANOL);
+        registerChemicalModel(event, 0x66E2ECE9, TekoraFluids.FORMIC_ACID);
+        registerChemicalModel(event, 0x66DCE4EC, TekoraFluids.HYDRAZINE);
+        registerChemicalModel(event, 0x59E0F7FA, TekoraFluids.HYDROGEN_FLUORIDE);
+        registerChemicalModel(event, 0x66CBE8F6, TekoraFluids.HYDROGEN_PEROXIDE);
+        registerChemicalModel(event, 0x4DE6F2FF, TekoraFluids.METHANOL);
+        registerChemicalModel(event, 0x66F4F0C8, TekoraFluids.SULFUR_DIOXIDE);
+        registerChemicalModel(event, 0x73EAE6D7, TekoraFluids.SULFUR_TRIOXIDE);
+        registerChemicalModel(event, 0x88E6DFC5, TekoraFluids.SULFURIC_ACID);
+    }
+    // Helper method:
+    private static void registerChemicalModel(RegisterFluidModelsEvent event, int hexColor, TekoraFluids.ChemicalEntry entry) {
+        event.register(createDefaultFluidModel(hexColor), entry.source(), entry.flowing());
     }
 
     @SubscribeEvent

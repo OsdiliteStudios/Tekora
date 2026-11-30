@@ -24,6 +24,9 @@ public class TekoraMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<DeployerMenu>> PRINTER_MENU =
             MENUS.register("printer", () -> IMenuTypeExtension.create(DeployerMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<StoveFurnaceMenu>> STOVE_FURNACE_MENU =
+            MENUS.register("stove_furnace", () -> IMenuTypeExtension.create(StoveFurnaceMenu::new));
+
     public static void register(IEventBus eventBus) {
         MENUS.register(eventBus);
     }

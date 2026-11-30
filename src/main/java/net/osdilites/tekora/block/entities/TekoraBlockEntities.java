@@ -30,9 +30,9 @@ public class TekoraBlockEntities {
             BLOCK_ENTITIES.register("shaft", () -> new BlockEntityType<>(ShaftEntity::new,
                     Set.of(TekoraBlocks.STEEL_SHAFT.get())));
 
-    public static final Supplier<BlockEntityType<ApplyerMechanicalEntity>> APPLYER =
-            BLOCK_ENTITIES.register("applyer", () -> new BlockEntityType<>(ApplyerMechanicalEntity::new,
-                    Set.of(TekoraBlocks.APPLYER.get())));
+    public static final Supplier<BlockEntityType<ApplierMechanicalEntity>> APPLIER =
+            BLOCK_ENTITIES.register("applier", () -> new BlockEntityType<>(ApplierMechanicalEntity::new,
+                    Set.of(TekoraBlocks.APPLIER.get())));
 
     public static final Supplier<BlockEntityType<MixerMechanicalEntity>> MIXER =
             BLOCK_ENTITIES.register("mixer", () -> new BlockEntityType<>(MixerMechanicalEntity::new,
@@ -69,6 +69,8 @@ public class TekoraBlockEntities {
 //    public static final Supplier<BlockEntityType<WaterwheelEntity.Wood>> WOODEN_WATERWHEEL =
 //            BLOCK_ENTITIES.register("wooden_waterwheel", () -> new BlockEntityType<>(WaterwheelEntity.Wood::new,
 //                    Set.of(TekoraBlocks.WOODEN_WATERWHEEL.get())));
+    
+    
 
 
 

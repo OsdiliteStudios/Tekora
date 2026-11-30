@@ -38,8 +38,8 @@ public class TekoraBlocks {
             createBlock("super_crank", () -> new HandCrank("super_crank", 4, HandCrankEntity.SUPER_FORCE_COEFF));
 
     // mech attachments
-    public static final DeferredHolder<Block, ApplyerMechanical> APPLYER =
-            BLOCKS.register("assembler", ApplyerMechanical::new);
+    public static final DeferredHolder<Block, ApplierMechanical> APPLIER =
+            BLOCKS.register("assembler", ApplierMechanical::new);
     public static final DeferredHolder<Block, MixerMechanical> MIXER =
             BLOCKS.register("mixer", MixerMechanical::new);
     public static final DeferredHolder<Block, CrusherMechanical> CRUSHER =
@@ -145,7 +145,7 @@ public class TekoraBlocks {
             "platinum_ore",
             () -> new TekoraExperienceBlock("platinum_ore", 4.0f, 3.0f)
     );
-
+        
     private static <T extends Block> DeferredHolder<Block, T> createBlock(String name, Supplier<T> block) {
         DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
         TekoraItems.ITEMS.registerSimpleBlockItem(ret, Item.Properties::useBlockDescriptionPrefix);

@@ -14,6 +14,8 @@
   "block.tekora.kiln_furnace": "Kiln Furnace",
   "block.tekora.mechanical_top": "Mechanical Top",
   "block.tekora.steel_shaft": "Steel Shaft",
+  
+  "block.tekora.steel_block": "Steel Block",
 
   "block.tekora.steel_block": "Steel Block",
 
@@ -49,8 +51,7 @@
   "item.tekora.sulfur_trioxide_bucket": "Sulfur Trioxide Bucket",
   "item.tekora.sulfuric_acid_bucket": "Sulfuric Acid Bucket",
 
-
-  "blockfunc.tekora.applyer": "Applyer",
+  "blockfunc.tekora.applier": "Applier",
   "blockfunc.tekora.compressor": "Compressor",
   "blockfunc.tekora.crusher": "Crusher",
   "blockfunc.tekora.cutter": "Cutter",

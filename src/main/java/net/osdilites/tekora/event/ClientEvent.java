@@ -24,8 +24,10 @@ import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 import net.osdilites.tekora.fluid.TekoraFluids;
 import net.osdilites.tekora.menu.screens.StoveFurnaceScreen;
 import net.osdilites.tekora.renderers.*;
+import net.osdilites.tekora.menu.DeployerMenu;
 import net.osdilites.tekora.menu.TekoraMenus;
 import net.osdilites.tekora.menu.screens.BasinScreen;
+import net.osdilites.tekora.menu.screens.DeployerScreen;
 import net.osdilites.tekora.menu.screens.DepotScreen;
 import net.osdilites.tekora.menu.screens.KilnFurnaceScreen;
 import net.osdilites.tekora.menu.models.ModularPartModel;
@@ -97,6 +99,7 @@ public class ClientEvent {
         event.register(TekoraMenus.BASIN_MENU.get(), BasinScreen::new);
         event.register(TekoraMenus.DEPOT_MENU.get(), DepotScreen::new);
         event.register(TekoraMenus.KILN_FURNACE_MENU.get(), KilnFurnaceScreen::new);
+        event.register(TekoraMenus.PRINTER_MENU.get(), DeployerScreen::new);
         event.register(TekoraMenus.STOVE_FURNACE_MENU.get(), StoveFurnaceScreen::new);
     }
 

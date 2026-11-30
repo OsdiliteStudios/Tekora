@@ -46,7 +46,7 @@ public class TekoraLootTableProvider extends BlockLootSubProvider {
 
         add(TekoraBlocks.COPPER_PIPE.get(), this::dropPipe);
 
-        add(TekoraBlocks.APPLYER.get(), this::dropMechTopPart);
+        add(TekoraBlocks.APPLIER.get(), this::dropMechTopPart);
         add(TekoraBlocks.CRUSHER.get(), this::dropMechTopPart);
         add(TekoraBlocks.MIXER.get(), this::dropMechTopPart);
         add(TekoraBlocks.PRINTER.get(), this::dropMechTopPart);

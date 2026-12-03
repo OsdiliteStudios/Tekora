@@ -128,12 +128,10 @@ public class DepotEntity extends AbstractModularCraftEntity {
                 // since deployed is just a copy, overwrite the changes in the actual slot
                 int amtToExchange = deployerAccess.getAmount();
                 int exchanged = deployerAccess.exchange(ItemResource.of(deployed), amtToExchange, transaction);
-                if (exchanged == amtToExchange) {
-                    transaction.commit();
-                } else {
+                if (exchanged != amtToExchange) {
                     transaction.close();
+                    return;
                 }
-
             } else {
                 int extracted = deployerAccess.extract(deployerAccess.getResource(), 1, transaction);
                 if (extracted != 1) {
@@ -142,7 +140,7 @@ public class DepotEntity extends AbstractModularCraftEntity {
                 }
             }
 
-            // insertion for recipes that consume deployed item
+            // insertion for recipes that consume deployed item or reduce durability
             int amtToInsert = output.getCount();
             int inserted = access.insert(ItemResource.of(output), amtToInsert, transaction);
             if (inserted == amtToInsert) {

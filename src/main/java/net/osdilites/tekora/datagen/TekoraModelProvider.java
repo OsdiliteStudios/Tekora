@@ -102,6 +102,7 @@ public class TekoraModelProvider extends ModelProvider {
 
         // blockModels.createTrivialCube(ModBlocks.BAUXITE_ORE.get());
         blockModels.createTrivialCube(TekoraBlocks.BAUXITE_ORE.get());
+        blockModels.createTrivialCube(TekoraBlocks.LEAD_ORE.get());
         blockModels.createTrivialCube(TekoraBlocks.ZINC_ORE.get());
     }
     

@@ -1,5 +1,6 @@
 package net.osdilites.tekora.datagen;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,6 +20,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.data.SoluteKey;
+import net.osdilites.tekora.datagen.recipetypes.ApplierRecipeBuilder;
 import net.osdilites.tekora.datagen.recipetypes.PrintingRecipeBuilder;
 import net.osdilites.tekora.datagen.recipetypes.ReactionRecipeBuilder;
 import net.osdilites.tekora.datagen.tags.TekoraTags;
@@ -28,7 +30,9 @@ import net.osdilites.tekora.recipes.ingredient.Chemical;
 import net.osdilites.tekora.recipes.ingredient.ChemicalIngredient;
 import net.osdilites.tekora.recipes.ingredient.SoluteIngredient;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -89,6 +93,8 @@ public class TekoraRecipeProvider extends RecipeProvider {
                 .define('P', TekoraItems.STEEL_INGOT.get())
                 .unlockedBy("has_steel_ingot", has(TekoraItems.STEEL_INGOT.get()))
                 .save(output);
+
+        buildAxeLogStrippingRecipes();
 
         buildBannerPrintingRecipes();
 
@@ -209,17 +215,17 @@ public class TekoraRecipeProvider extends RecipeProvider {
             // ...
             return;
         }
-        Optional<Named<Item>> bannerTagSet = itemRegistry.get().get(ItemTags.BANNERS);
-        if (bannerTagSet.isPresent()) {
-            // iteration is a hack, won't work for modded banners
-            for (Item clr : Items.BANNER.asList()) {
-                Identifier id = BuiltInRegistries.ITEM.getKey(clr);
-                String name = id.getPath();
-                PrintingRecipeBuilder.printingBuilder(RecipeCategory.DECORATIONS, Ingredient.of(bannerTagSet.get()), clr, 4.0, 0.2)
-                    .unlockedBy("has_banners", has(ItemTags.BANNERS))
-                    .save(output, "tekora:printing/"+name);
-            }
+        
+        
+        // iteration is a hack, won't work for modded banners
+        for (Item clr : Items.BANNER.asList()) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(clr);
+            String name = id.getPath();
+            PrintingRecipeBuilder.printingBuilder(RecipeCategory.DECORATIONS, tag(ItemTags.BANNERS), clr, 4.0, 0.2)
+                .unlockedBy("has_banners", has(ItemTags.BANNERS))
+                .save(output, "tekora:printing/"+name);
         }
+        
 
         // this is so disappointingly jank
         BuiltInRegistries.ITEM.entrySet().stream()
@@ -234,6 +240,51 @@ public class TekoraRecipeProvider extends RecipeProvider {
                     .unlockedBy("has_printer", has(TekoraItems.INK_PRESS_SHAFT.get()))
                     .save(output, "tekora:printing/copy_"+name);
             });
+    }
+
+    private void buildAxeLogStrippingRecipes() {
+        // more heresy for recipes, because Tags.Items.NATURAL_LOGS is empty during datagen
+        Map<String, Item> naturalLogBlocks = new HashMap<>();
+        Map<String, Item> strippedLogBlocks = new HashMap<>();
+
+        Ingredient axeIng = tag(ItemTags.AXES);
+        
+        // gross
+        final String[] suffixes = {"_wood", "_log", "_hyphae", "_stem"};
+        BuiltInRegistries.ITEM.entrySet().stream()
+            .filter(entry -> {
+                String name = entry.getKey().identifier().getPath();
+                int underscoreInd = name.lastIndexOf('_');
+                if (underscoreInd == -1) return false;
+                String itemSuffix = name.substring(underscoreInd);
+                for (String suff : suffixes) {
+                    if (suff.startsWith(itemSuffix)) return true;
+                }
+                return false;
+            })
+            .forEach(entry -> {
+                String name = entry.getKey().identifier().getPath();
+
+                // fragile, hacky, but this only really runs on vanilla items
+                // assumes that paths for vanilla items will not have subfolders  
+                String prefix = "stripped_";
+                if (name.startsWith(prefix)) {
+                    String naturalName = name.substring(prefix.length());
+                    strippedLogBlocks.put(naturalName, entry.getValue());
+                } else {
+                    naturalLogBlocks.put(name, entry.getValue());
+                };
+            });
+
+        for (var entry : naturalLogBlocks.entrySet()) {
+            if (!strippedLogBlocks.containsKey(entry.getKey())) continue;
+            ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(entry.getValue()), 
+                axeIng, strippedLogBlocks.get(entry.getKey()), 
+                8.0, 0.2, true)
+                .unlockedBy("has_printer", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/strip_"+entry.getKey());
+        }
     }
 
     private void buildGearRecipe(Item gear, Item gearPart) {

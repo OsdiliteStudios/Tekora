@@ -20,7 +20,7 @@ public class ApplierRecipeBuilder extends AbstractTekoraRecipeBuilder {
     private final Ingredient deployed;
     private final boolean isConsumed;
 
-    protected ApplierRecipeBuilder(RecipeCategory category, Ingredient ingredient, Ingredient deployed, ItemStackTemplate result, double cutTorque, double ratedVelocity, boolean consumeDeployed) {
+    public ApplierRecipeBuilder(RecipeCategory category, Ingredient ingredient, Ingredient deployed, ItemStackTemplate result, double cutTorque, double ratedVelocity, boolean consumeDeployed) {
         this.category = category;
         this.ingredient = ingredient;
         this.deployed = deployed;

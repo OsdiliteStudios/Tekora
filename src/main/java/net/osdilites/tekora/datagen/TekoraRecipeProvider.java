@@ -1,8 +1,6 @@
 package net.osdilites.tekora.datagen;
 
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -12,6 +10,7 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
@@ -33,7 +32,6 @@ import net.osdilites.tekora.recipes.ingredient.SoluteIngredient;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public class TekoraRecipeProvider extends RecipeProvider {
@@ -94,7 +92,77 @@ public class TekoraRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_steel_ingot", has(TekoraItems.STEEL_INGOT.get()))
                 .save(output);
 
+
+
         buildAxeLogStrippingRecipes();
+        // bypass turning some blocks into paths first, for "convenience"
+        ApplierRecipeBuilder.applyingBuilder(null, 
+                Ingredient.of(Items.DIRT, Items.MYCELIUM, Items.PODZOL, Items.GRASS_BLOCK, Items.DIRT_PATH), 
+                tag(ItemTags.HOES), 
+                Items.FARMLAND, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/to_farmland");
+        // cracked?
+        new ApplierRecipeBuilder(RecipeCategory.BREWING, 
+                Ingredient.of(Items.NETHER_WART_BLOCK), 
+                tag(ItemTags.HOES), 
+                new ItemStackTemplate(Items.NETHER_WART, 9), 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/to_path");
+
+        ApplierRecipeBuilder.applyingBuilder(null, 
+                Ingredient.of(Items.ROOTED_DIRT, Items.COARSE_DIRT), 
+                tag(ItemTags.HOES), 
+                Items.DIRT, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/to_dirt");
+        
+        ApplierRecipeBuilder.applyingBuilder(null, 
+                Ingredient.of(Items.GRASS_BLOCK, Items.MYCELIUM, Items.PODZOL), 
+                tag(ItemTags.SHOVELS), 
+                Items.DIRT_PATH, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/to_dirt_path");
+        
+        ApplierRecipeBuilder.applyingBuilder(null, 
+                Ingredient.of(Items.SNOW), 
+                tag(ItemTags.SHOVELS), 
+                Items.SNOWBALL, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/snow_to_snowball");
+        
+        new ApplierRecipeBuilder(null, 
+                Ingredient.of(Items.SNOW_BLOCK), 
+                tag(ItemTags.SHOVELS), 
+                new ItemStackTemplate(Items.SNOWBALL, 4), 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/snow_to_snowballs");
+        
+        ApplierRecipeBuilder.applyingBuilder(null, 
+                Ingredient.of(Items.CLAY), 
+                tag(ItemTags.SHOVELS), 
+                Items.CLAY_BALL, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/clay");
+        // op
+        ApplierRecipeBuilder.applyingBuilder(null, 
+                Ingredient.of(Items.GRAVEL), 
+                tag(ItemTags.SHOVELS), 
+                Items.FLINT, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/gravel");
+        
+        // TODO, applier axe recipes for waxed and oxidized copper items
+
+        // TODO, applier non-tool recipes
 
         buildBannerPrintingRecipes();
 
@@ -109,6 +177,8 @@ public class TekoraRecipeProvider extends RecipeProvider {
         PrintingRecipeBuilder.printingBuilder(RecipeCategory.MISC, Ingredient.of(Items.WRITABLE_BOOK), Items.WRITTEN_BOOK, 4.0, 0.2)
                 .unlockedBy("has_writable_book", has(Items.WRITABLE_BOOK))
                 .save(output, "tekora:printing/copy_book");
+        
+
 
         shapeless(RecipeCategory.MISC, TekoraItems.CINNABAR_SHARD.get(), 4)
                 .requires(Items.CINNABAR)
@@ -246,8 +316,6 @@ public class TekoraRecipeProvider extends RecipeProvider {
         // more heresy for recipes, because Tags.Items.NATURAL_LOGS is empty during datagen
         Map<String, Item> naturalLogBlocks = new HashMap<>();
         Map<String, Item> strippedLogBlocks = new HashMap<>();
-
-        Ingredient axeIng = tag(ItemTags.AXES);
         
         // gross
         final String[] suffixes = {"_wood", "_log", "_hyphae", "_stem"};
@@ -278,13 +346,24 @@ public class TekoraRecipeProvider extends RecipeProvider {
 
         for (var entry : naturalLogBlocks.entrySet()) {
             if (!strippedLogBlocks.containsKey(entry.getKey())) continue;
-            ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+            ApplierRecipeBuilder.applyingBuilder(
+                RecipeCategory.BUILDING_BLOCKS, 
                 Ingredient.of(entry.getValue()), 
-                axeIng, strippedLogBlocks.get(entry.getKey()), 
+                tag(ItemTags.AXES), 
+                strippedLogBlocks.get(entry.getKey()), 
                 8.0, 0.2, true)
-                .unlockedBy("has_printer", has(TekoraItems.APPLYING_SHAFT.get()))
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
                 .save(output, "tekora:applying/strip_"+entry.getKey());
         }
+
+        ApplierRecipeBuilder.applyingBuilder(
+                RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.BAMBOO_BLOCK), 
+                tag(ItemTags.AXES), 
+                Items.STRIPPED_BAMBOO_BLOCK, 
+                7.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/strip_bamboo_block");
     }
 
     private void buildGearRecipe(Item gear, Item gearPart) {

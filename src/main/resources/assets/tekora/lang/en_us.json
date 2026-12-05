@@ -17,9 +17,13 @@
   
   "block.tekora.steel_block": "Steel Block",
 
-  "block.tekora.steel_block": "Steel Block",
-
   "block.tekora.bauxite_ore": "Bauxite Ore",
+  "block.tekora.lead_ore": "Lead Ore",
+  "block.tekora.nickel_ore": "Nickel Ore",
+  "block.tekora.platinum_ore": "Platinum Ore",
+  "block.tekora.silver_ore": "Silver Ore",
+  "block.tekora.tin_ore": "Tin Ore",
+  "block.tekora.zinc_ore": "Zinc Ore",
 
   "fluid.tekora.acetic_acid": "Acetic Acid",
   "fluid.tekora.acetone": "Acetone",

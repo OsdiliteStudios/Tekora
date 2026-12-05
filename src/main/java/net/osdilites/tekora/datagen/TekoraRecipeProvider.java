@@ -93,16 +93,16 @@ public class TekoraRecipeProvider extends RecipeProvider {
         buildBannerPrintingRecipes();
 
         PrintingRecipeBuilder.printingBuilder(RecipeCategory.MISC, Ingredient.of(Items.NAME_TAG), Items.NAME_TAG, 4.0, 0.2)
-            .unlockedBy("has_name_tag", has(Items.NAME_TAG))
-            .save(output, "tekora:printing/name_tag");
+                .unlockedBy("has_name_tag", has(Items.NAME_TAG))
+                .save(output, "tekora:printing/name_tag");
 
         PrintingRecipeBuilder.printingBuilder(RecipeCategory.MISC, Ingredient.of(Items.BOOK), Items.WRITTEN_BOOK, 4.0, 0.2)
-            .unlockedBy("has_book", has(Items.BOOK))
-            .save(output, "tekora:printing/print_book");
+                .unlockedBy("has_book", has(Items.BOOK))
+                .save(output, "tekora:printing/print_book");
 
         PrintingRecipeBuilder.printingBuilder(RecipeCategory.MISC, Ingredient.of(Items.WRITABLE_BOOK), Items.WRITTEN_BOOK, 4.0, 0.2)
-            .unlockedBy("has_writable_book", has(Items.WRITABLE_BOOK))
-            .save(output, "tekora:printing/copy_book");
+                .unlockedBy("has_writable_book", has(Items.WRITABLE_BOOK))
+                .save(output, "tekora:printing/copy_book");
 
         shapeless(RecipeCategory.MISC, TekoraItems.CINNABAR_SHARD.get(), 4)
                 .requires(Items.CINNABAR)

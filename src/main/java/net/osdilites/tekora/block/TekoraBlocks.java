@@ -1,7 +1,10 @@
 package net.osdilites.tekora.block;
 
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
@@ -11,6 +14,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.basic.TekoraExperienceBlock;
+import net.osdilites.tekora.block.basic.TekoraSapLogBlock;
 import net.osdilites.tekora.block.entities.Basin;
 import net.osdilites.tekora.block.entities.Depot;
 import net.osdilites.tekora.block.entities.mechanical.*;
@@ -24,6 +28,7 @@ import net.osdilites.tekora.fluid.TekoraFluids;
 import net.osdilites.tekora.item.TekoraItems;
 import net.osdilites.tekora.block.basic.TekoraBaseBlock;
 
+import java.util.Properties;
 import java.util.function.Supplier;
 
 public class TekoraBlocks {
@@ -145,6 +150,33 @@ public class TekoraBlocks {
             "platinum_ore",
             () -> new TekoraExperienceBlock("platinum_ore", 4.0f, 3.0f)
     );
+
+
+    public static final DeferredHolder<Block, Block> RUBBER_LOG = createBlock(
+        "rubber_log", 
+        () -> new TekoraSapLogBlock("rubber_log")
+    );
+    public static final DeferredHolder<Block, Block> RUBBER_LEAVES = createBlock(
+        "rubber_leaves", 
+        () -> new TintedParticleLeavesBlock(0.f, BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES)
+                .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, "rubber_leaves")))
+        )
+    );
+    public static final DeferredHolder<Block, Block> RUBBER_SAPLING = createBlock(
+        "rubber_sapling", 
+        // TODO add the grower
+        () -> new SaplingBlock(null, BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_SAPLING)
+                .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, "rubber_sapling")))
+        )
+    );
+    public static final DeferredHolder<Block, Block> POTTED_RUBBER_SAPLING = createBlock(
+        "potted_rubber_sapling", 
+        () -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, RUBBER_SAPLING, 
+                BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_JUNGLE_SAPLING)
+                .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, "potted_rubber_sapling")))
+        )
+    );
+
 
     private static <T extends Block> DeferredHolder<Block, T> createBlock(String name, Supplier<T> block) {
         DeferredHolder<Block, T> ret = BLOCKS.register(name, block);

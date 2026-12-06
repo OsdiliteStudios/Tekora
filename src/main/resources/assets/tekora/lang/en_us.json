@@ -17,6 +17,12 @@
 
   "block.tekora.steel_block": "Steel Block",
 
+  "block.tekora.rubber_log": "Rubber Tree Log",
+  "block.tekora.rubber_leaves": "Rubber Tree Leaves",
+  "block.tekora.rubber_sapling": "Rubber Tree Sapling",
+  "block.tekora.raw_latex": "Raw Latex",
+  "block.tekora.rubber": "Rubber",
+
   "block.tekora.bauxite_ore": "Bauxite Ore",
 
   "fluid.tekora.acetic_acid": "Acetic Acid",

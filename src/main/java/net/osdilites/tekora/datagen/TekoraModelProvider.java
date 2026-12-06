@@ -4,7 +4,10 @@ import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
 import net.minecraft.core.Holder;
@@ -92,8 +95,23 @@ public class TekoraModelProvider extends ModelProvider {
         generateThermometerModel(itemModels, (ThermometerItem)TekoraItems.GALINSTAN_THERMOMETER.get());
         generateThermometerModel(itemModels, (ThermometerItem)TekoraItems.GALINSTAN_QUARTZ_THERMOMETER.get());
 
+        itemModels.generateFlatItem(TekoraItems.RUBBER.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(TekoraItems.RAW_LATEX.get(), ModelTemplates.FLAT_ITEM);
+        
+        generateLogModelWithPreexistingBlockState(blockModels, TekoraBlocks.RUBBER_LOG.get());
+        blockModels.createTintedLeaves(TekoraBlocks.RUBBER_LEAVES.get(), TexturedModel.LEAVES, 0x0048b518);
+        blockModels.createPlantWithDefaultItem(TekoraBlocks.RUBBER_SAPLING.get(), TekoraBlocks.POTTED_RUBBER_SAPLING.get(), BlockModelGenerators.PlantType.TINTED);
+
         // blockModels.createTrivialCube(ModBlocks.BAUXITE_ORE.get());
         blockModels.createTrivialCube(TekoraBlocks.BAUXITE_ORE.get());
+    }
+
+    // absurd. genuinely
+    private void generateLogModelWithPreexistingBlockState(BlockModelGenerators blockModels, Block block) {
+        TextureMapping texture = TextureMapping.logColumn(block);
+        Identifier loc = ModelTemplates.CUBE_COLUMN.create(block, texture, blockModels.modelOutput);
+        ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(block, texture, blockModels.modelOutput);
+        blockModels.registerSimpleItemModel(block, loc);
     }
     
     private void generateGearModel(ItemModelGenerators itemModels, Item item, String name) {

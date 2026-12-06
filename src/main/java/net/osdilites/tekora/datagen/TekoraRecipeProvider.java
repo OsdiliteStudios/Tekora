@@ -95,8 +95,10 @@ public class TekoraRecipeProvider extends RecipeProvider {
 
 
         buildAxeLogStrippingRecipes();
+        // todo, waxing and axe scraping (copper) recipes
+
         // bypass turning some blocks into paths first, for "convenience"
-        ApplierRecipeBuilder.applyingBuilder(null, 
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.MISC, 
                 Ingredient.of(Items.DIRT, Items.MYCELIUM, Items.PODZOL, Items.GRASS_BLOCK, Items.DIRT_PATH), 
                 tag(ItemTags.HOES), 
                 Items.FARMLAND, 
@@ -112,7 +114,7 @@ public class TekoraRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
                 .save(output, "tekora:applying/to_path");
 
-        ApplierRecipeBuilder.applyingBuilder(null, 
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.MISC, 
                 Ingredient.of(Items.ROOTED_DIRT, Items.COARSE_DIRT), 
                 tag(ItemTags.HOES), 
                 Items.DIRT, 
@@ -120,7 +122,7 @@ public class TekoraRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
                 .save(output, "tekora:applying/to_dirt");
         
-        ApplierRecipeBuilder.applyingBuilder(null, 
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.MISC, 
                 Ingredient.of(Items.GRASS_BLOCK, Items.MYCELIUM, Items.PODZOL), 
                 tag(ItemTags.SHOVELS), 
                 Items.DIRT_PATH, 
@@ -128,7 +130,7 @@ public class TekoraRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
                 .save(output, "tekora:applying/to_dirt_path");
         
-        ApplierRecipeBuilder.applyingBuilder(null, 
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.MISC, 
                 Ingredient.of(Items.SNOW), 
                 tag(ItemTags.SHOVELS), 
                 Items.SNOWBALL, 
@@ -136,33 +138,235 @@ public class TekoraRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
                 .save(output, "tekora:applying/snow_to_snowball");
         
-        new ApplierRecipeBuilder(null, 
+        new ApplierRecipeBuilder(RecipeCategory.MISC, 
                 Ingredient.of(Items.SNOW_BLOCK), 
                 tag(ItemTags.SHOVELS), 
                 new ItemStackTemplate(Items.SNOWBALL, 4), 
-                8.0, 0.2, true)
+                1.0, 0.2, true)
                 .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
                 .save(output, "tekora:applying/snow_to_snowballs");
         
-        ApplierRecipeBuilder.applyingBuilder(null, 
+        new ApplierRecipeBuilder(RecipeCategory.MISC, 
                 Ingredient.of(Items.CLAY), 
                 tag(ItemTags.SHOVELS), 
-                Items.CLAY_BALL, 
+                new ItemStackTemplate(Items.CLAY_BALL, 4), 
                 8.0, 0.2, true)
                 .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
                 .save(output, "tekora:applying/clay");
-        // op
-        ApplierRecipeBuilder.applyingBuilder(null, 
+        // op, make fletcher villagers unemployable
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.MISC, 
                 Ingredient.of(Items.GRAVEL), 
                 tag(ItemTags.SHOVELS), 
                 Items.FLINT, 
                 8.0, 0.2, true)
                 .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
                 .save(output, "tekora:applying/gravel");
-        
-        // TODO, applier axe recipes for waxed and oxidized copper items
 
-        // TODO, applier non-tool recipes
+        new ApplierRecipeBuilder(RecipeCategory.MISC, 
+                tag(ItemTags.WOOL), 
+                Ingredient.of(Items.SHEARS), 
+                new ItemStackTemplate(Items.STRING, 4), 
+                4.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/wool_to_string");
+        // slightly more melon slices than player breaking on average
+        new ApplierRecipeBuilder(RecipeCategory.MISC, 
+                Ingredient.of(Items.MELON), 
+                tag(ItemTags.AXES), 
+                new ItemStackTemplate(Items.MELON_SLICE, 6), 
+                4.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/melon");
+        // double efficiency at the cost of durability
+        new ApplierRecipeBuilder(RecipeCategory.MISC, 
+                tag(ItemTags.PLANKS), 
+                tag(ItemTags.AXES), 
+                new ItemStackTemplate(Items.STICK, 4), 
+                4.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/planks");
+        
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.MISC, 
+                Ingredient.of(Items.BAMBOO), 
+                tag(ItemTags.AXES), 
+                Items.STICK, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/bamboo");
+        // extract string out of cobwebs at the cost of durability
+        new ApplierRecipeBuilder(RecipeCategory.MISC, 
+                Ingredient.of(Items.COBWEB), 
+                Ingredient.of(Items.SHEARS), 
+                new ItemStackTemplate(Items.STRING, 4), 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/cobweb_to_string");
+        
+        // non-tool recipes
+
+        new ApplierRecipeBuilder(RecipeCategory.MISC,
+                Ingredient.of(Items.SUGAR_CANE), 
+                Ingredient.of(Items.SUGAR_CANE), 
+                new ItemStackTemplate(Items.PAPER, 2), 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/paper");
+        
+        new ApplierRecipeBuilder(RecipeCategory.BREWING,
+                Ingredient.of(Items.GLASS), 
+                Ingredient.of(Items.GLASS), 
+                new ItemStackTemplate(Items.GLASS_BOTTLE, 2), 
+                6.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/glass_bottle");
+
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.REDSTONE, 
+                tag(ItemTags.STONE_CRAFTING_MATERIALS), 
+                Ingredient.of(Items.STICK), 
+                Items.LEVER, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/lever");
+        // an alternate way to craft tripwire hooks with stone instead planks? yes
+        new ApplierRecipeBuilder(RecipeCategory.REDSTONE, 
+                Ingredient.of(Items.LEVER), 
+                Ingredient.of(Items.IRON_INGOT), 
+                new ItemStackTemplate(Items.TRIPWIRE_HOOK, 2), 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/hook");
+
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.CARVED_PUMPKIN), 
+                Ingredient.of(Items.TORCH), 
+                Items.JACK_O_LANTERN, 
+                1.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/jack");
+
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.DIORITE), 
+                Ingredient.of(Items.QUARTZ), 
+                Items.GRANITE, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/granite");
+
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.COBBLESTONE), 
+                Ingredient.of(Items.QUARTZ), 
+                Items.DIORITE, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/diorite");
+        
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.DIORITE), 
+                Ingredient.of(Items.COBBLESTONE), 
+                Items.ANDESITE, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/andesite");
+        // the other way?
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.COBBLESTONE), 
+                Ingredient.of(Items.DIORITE), 
+                Items.ANDESITE, 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/andesite_reverse");
+        
+        new ApplierRecipeBuilder(RecipeCategory.DECORATIONS, 
+                Ingredient.of(Items.STICK), 
+                Ingredient.of(Items.COAL), 
+                new ItemStackTemplate(Items.TORCH, 6), 
+                1.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/torch");
+
+        new ApplierRecipeBuilder(RecipeCategory.DECORATIONS, 
+                Ingredient.of(Items.POPPED_CHORUS_FRUIT), 
+                Ingredient.of(Items.BLAZE_ROD), 
+                new ItemStackTemplate(Items.END_ROD, 4), 
+                8.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/end_rod");
+        
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.DECORATIONS, 
+                Ingredient.of(Items.STRING), 
+                Ingredient.of(Items.HONEYCOMB), 
+                Items.CANDLE, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/candle");
+        
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.DECORATIONS, 
+                Ingredient.of(Items.ITEM_FRAME), 
+                Ingredient.of(Items.GLOW_INK_SAC), 
+                Items.GLOW_ITEM_FRAME, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/glow_frame");
+        
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.MUD), 
+                Ingredient.of(Items.WHEAT), 
+                Items.PACKED_MUD, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/packed_mud");
+        
+        new ApplierRecipeBuilder(RecipeCategory.REDSTONE, 
+                Ingredient.of(Items.STICK), 
+                Ingredient.of(Items.REDSTONE), 
+                new ItemStackTemplate(Items.REDSTONE_TORCH, 6), 
+                1.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/redstone_torch");
+
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.REDSTONE, 
+                Ingredient.of(Items.PISTON), 
+                Ingredient.of(Items.SLIME_BALL), 
+                Items.STICKY_PISTON, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/sticky_piston");
+        
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.CHEST), 
+                Ingredient.of(Items.TRIPWIRE_HOOK), 
+                Items.TRAPPED_CHEST, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/trapped_chest");
+        
+        // cba to do transportation category
+
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                tag(ItemTags.METAL_NUGGETS), 
+                Ingredient.of(Items.PAPER), 
+                Items.NAME_TAG, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/name_tag");
+        
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BUILDING_BLOCKS, 
+                Ingredient.of(Items.LEATHER), 
+                Ingredient.of(Items.STRING), 
+                Items.BUNDLE, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/bundle");
+        
+        ApplierRecipeBuilder.applyingBuilder(RecipeCategory.BREWING, 
+                Ingredient.of(Items.BLAZE_POWDER), 
+                Ingredient.of(Items.SLIME_BALL), 
+                Items.MAGMA_CREAM, 
+                2.0, 0.2, true)
+                .unlockedBy("has_applier", has(TekoraItems.APPLYING_SHAFT.get()))
+                .save(output, "tekora:applying/magma_cream");
+        
+
 
         buildBannerPrintingRecipes();
 

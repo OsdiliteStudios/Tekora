@@ -1,0 +1,11 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 7.0,
+  "deployed": "#minecraft:axes",
+  "ingredient": "minecraft:bamboo_block",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "id": "minecraft:stripped_bamboo_block"
+  }
+}

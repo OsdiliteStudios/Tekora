@@ -1,0 +1,12 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 2.0,
+  "deployed": "minecraft:shears",
+  "ingredient": "minecraft:cobweb",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "count": 4,
+    "id": "minecraft:string"
+  }
+}

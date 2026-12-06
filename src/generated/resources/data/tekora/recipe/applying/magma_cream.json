@@ -1,0 +1,11 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 2.0,
+  "deployed": "minecraft:slime_ball",
+  "ingredient": "minecraft:blaze_powder",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "id": "minecraft:magma_cream"
+  }
+}

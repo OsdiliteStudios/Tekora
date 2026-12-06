@@ -1,0 +1,12 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 1.0,
+  "deployed": "minecraft:coal",
+  "ingredient": "minecraft:stick",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "count": 6,
+    "id": "minecraft:torch"
+  }
+}

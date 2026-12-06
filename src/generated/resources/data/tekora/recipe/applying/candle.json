@@ -1,0 +1,11 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 2.0,
+  "deployed": "minecraft:honeycomb",
+  "ingredient": "minecraft:string",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "id": "minecraft:candle"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 8.0,
+  "deployed": "#minecraft:axes",
+  "ingredient": "minecraft:dark_oak_log",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "id": "minecraft:stripped_dark_oak_log"
+  }
+}

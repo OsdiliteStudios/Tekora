@@ -114,7 +114,8 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraItems.SULFURIC_ACID_BUCKET.get());
                     }).build());
 
-    @SubscribeEvent 
+    /// @deprecated See Tekora.java.
+    // @SubscribeEvent 
     public static void buildContents(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(TekoraBlocks.RUBBER_LOG.get());

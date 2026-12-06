@@ -99,7 +99,7 @@ public class TekoraModelProvider extends ModelProvider {
         itemModels.generateFlatItem(TekoraItems.RAW_LATEX.get(), ModelTemplates.FLAT_ITEM);
         
         generateLogModelWithPreexistingBlockState(blockModels, TekoraBlocks.RUBBER_LOG.get());
-        blockModels.createTintedLeaves(TekoraBlocks.RUBBER_LEAVES.get(), TexturedModel.LEAVES, 0x0048b518);
+        blockModels.createTintedLeaves(TekoraBlocks.RUBBER_LEAVES.get(), TexturedModel.LEAVES, 0xFF48b518);
         blockModels.createPlantWithDefaultItem(TekoraBlocks.RUBBER_SAPLING.get(), TekoraBlocks.POTTED_RUBBER_SAPLING.get(), BlockModelGenerators.PlantType.TINTED);
 
         // blockModels.createTrivialCube(ModBlocks.BAUXITE_ORE.get());

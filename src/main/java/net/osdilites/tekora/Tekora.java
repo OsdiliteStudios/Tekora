@@ -1,11 +1,17 @@
 package net.osdilites.tekora;
 
 import com.mojang.logging.LogUtils;
+
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
@@ -41,10 +47,15 @@ public class Tekora {
         TekoraFluids.register(modEventBus);
         // uncomment the code below if a subscribe event annotated method was here.
         // it may be possible to connect these to the client/server event classes
-        //NeoForge.EVENT_BUS.register(this);
+        // NeoForge.EVENT_BUS.register(this);
+
+        modEventBus.addListener(this::addCreative);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(TekoraBlocks.RUBBER_SAPLING.getId(), TekoraBlocks.POTTED_RUBBER_SAPLING);
+        });
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -52,5 +63,10 @@ public class Tekora {
 //        }
 //        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
 //        }
+        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(TekoraBlocks.RUBBER_LOG.get());
+            event.accept(TekoraBlocks.RUBBER_LEAVES.get());
+            event.accept(TekoraBlocks.RUBBER_SAPLING.get());
+        }
     }
 }

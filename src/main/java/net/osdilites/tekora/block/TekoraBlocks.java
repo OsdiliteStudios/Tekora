@@ -29,6 +29,7 @@ import net.osdilites.tekora.worldgen.TekoraTreeGrowers;
 import net.osdilites.tekora.block.basic.TekoraBaseBlock;
 
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 public class TekoraBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Tekora.MODID);
@@ -179,6 +180,13 @@ public class TekoraBlocks {
     private static <T extends Block> DeferredHolder<Block, T> createBlock(String name, Supplier<T> block) {
         DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
         TekoraItems.ITEMS.registerSimpleBlockItem(ret, Item.Properties::useBlockDescriptionPrefix);
+        return ret;
+    }
+
+    // For adding additional custom properties to a block.
+    private static <T extends Block> DeferredHolder<Block, T> createBlock(String name, Supplier<T> block, UnaryOperator<Item.Properties> op) {
+        DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
+        TekoraItems.ITEMS.registerSimpleBlockItem(ret, properties -> op.apply(properties.useBlockDescriptionPrefix()));
         return ret;
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.data.SoluteKey;
 import net.osdilites.tekora.datagen.recipetypes.ReactionRecipeBuilder;
@@ -106,9 +107,11 @@ public class TekoraRecipeProvider extends RecipeProvider {
                 .requires(TekoraItems.BAUXITE.get())
                 .unlockedBy("has_bauxite", has(TekoraItems.BAUXITE.get()))
                 .save(output);
+        
 
         smeltingResultFromBase(TekoraItems.FIRE_BRICK.get(), TekoraItems.FIRE_CLAY_BALL.get());
         smeltingResultFromBase(TekoraItems.ALUMINUM_OXIDE.get(), TekoraItems.BAUXITE.get());
+        smeltingResultFromBase(TekoraItems.RUBBER.get(), TekoraItems.RAW_LATEX.get());
 
         ReactionRecipeBuilder.createReactionRecipe(getReactionId(),
                 List.of(new Chemical(ChemicalIngredient.of(SoluteKey.MAGNESIUM, SoluteIngredient.SOLVATED), 1, 1),

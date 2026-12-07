@@ -21,12 +21,13 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.osdilites.tekora.Tekora;
+import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.item.TekoraItems;
 import net.neoforged.neoforge.common.CommonHooks;
 
 // thank you once again Kaupenjoe! He's HIM.
 public class TekoraSapLogBlock extends RotatedPillarBlock {
-    public static final BooleanProperty EXTRACTABLE = BooleanProperty.create("sappeable");
+    protected static final BooleanProperty EXTRACTABLE = TekoraBlockStateProperties.EXTRACTABLE;
     
     public TekoraSapLogBlock(String pName) {
         super(BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LOG)

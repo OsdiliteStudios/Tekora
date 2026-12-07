@@ -31,6 +31,8 @@ public class TekoraBiomeModifiers {
     public static final ResourceKey<BiomeModifier> SILVER_OVERWORLD_ORES_PLACED = registerKey("silver_overworld_ores_placed");
     public static final ResourceKey<BiomeModifier> PLATINUM_OVERWORLD_ORES_PLACED = registerKey("platinum_overworld_ores_placed");
 
+    public static final ResourceKey<BiomeModifier> RUBBER_TREE_PLACED_KEY = registerKey("rubber_tree");
+
     public static void bootstrap(BootstrapContext<BiomeModifier> context) {
         var configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
         var placedFeatures = context.lookup(Registries.PLACED_FEATURE);
@@ -79,9 +81,11 @@ public class TekoraBiomeModifiers {
 //                TekoraOrePlacements.commonOrePlacement(12,
 //                        HeightRangePlacement.triangle(VerticalAnchor.absolute(-64), VerticalAnchor.absolute(80))));
 
-//        register(context, RUBBER_TREE_PLACED_KEY, configuredFeatures.getOrThrow(TekoraConfiguredFeatures.RUBBER_TREE_KEY),
-//                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2),
-//                        ModBlocks.RUBBER_SAPLING.get()));
+        context.register(RUBBER_TREE_PLACED_KEY, new BiomeModifiers.AddFeaturesBiomeModifier(
+                biomes.getOrThrow(BiomeTags.IS_JUNGLE), 
+                HolderSet.direct(placedFeatures.getOrThrow(TekoraPlacedFeatures.RUBBER_TREE_PLACED)),
+                GenerationStep.Decoration.VEGETAL_DECORATION
+        ));
 
     }
 

@@ -89,6 +89,12 @@ public class TekoraItems {
   public static final DeferredHolder<Item, Item> GALINSTAN_THERMOMETER = ITEMS.register("galinstan_thermometer", () -> new ThermometerItem("galinstan_thermometer", -0.76f, 8.00f)); // uses borosilicate glass
   public static final DeferredHolder<Item, Item> GALINSTAN_QUARTZ_THERMOMETER = ITEMS.register("galinstan_quartz_thermometer", () -> new ThermometerItem("galinstan_quartz_thermometer", -0.76f, 44.00f)); // uses quartz
 
+  // Natural rubber processing 
+  // can alternatively rename this to RUBBER_SAP assuming that the sap contains the necessary elastomers needed for rubber.
+  // https://en.wikipedia.org/wiki/Latex
+  public static final DeferredHolder<Item, Item> RUBBER_SAP = ITEMS.register("rubber_sap", () -> new TekoraItem("rubber_sap"));
+  public static final DeferredHolder<Item, Item> RUBBER = ITEMS.register("rubber", () -> new TekoraItem("rubber"));
+
   // Bucket items for fluids
   // Inside TekoraItems.java
   public static final DeferredHolder<Item, BucketItem> ACETIC_ACID_BUCKET = registerBucket("acetic_acid_bucket", () -> TekoraFluids.ACETIC_ACID.getSource());

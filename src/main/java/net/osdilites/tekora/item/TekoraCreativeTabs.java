@@ -5,6 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.Tekora;
@@ -67,6 +69,8 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraItems.STEEL_ROD.get());
                         out.accept(TekoraItems.FIRE_BRICK.get());
                         out.accept(TekoraItems.FIRE_CLAY_BALL.get());
+                        out.accept(TekoraItems.RUBBER_SAP.get());
+                        out.accept(TekoraItems.RUBBER.get());
                         out.accept(TekoraItems.BAUXITE.get());
                         out.accept(TekoraItems.CINNABAR_SHARD.get());
                         out.accept(TekoraItems.MAGNESIUM_CARBONATE.get());
@@ -109,6 +113,16 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraItems.SULFUR_TRIOXIDE_BUCKET.get());
                         out.accept(TekoraItems.SULFURIC_ACID_BUCKET.get());
                     }).build());
+
+    /// @deprecated See Tekora.java.
+    // @SubscribeEvent 
+    public static void buildContents(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(TekoraBlocks.RUBBER_LOG.get());
+            event.accept(TekoraBlocks.RUBBER_LEAVES.get());
+            event.accept(TekoraBlocks.RUBBER_SAPLING.get());
+        }
+    }
 
     public static void register(IEventBus eventBus) {
         CREATIVE_MODE_TABS.register(eventBus);

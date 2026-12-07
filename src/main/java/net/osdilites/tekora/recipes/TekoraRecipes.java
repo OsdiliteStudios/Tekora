@@ -22,7 +22,7 @@ public class TekoraRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<DepotRecipe>> DEPOT_SERIALIZER =
             SERIALIZERS.register("depot", () -> new RecipeSerializer<>(DepotRecipe.CODEC, DepotRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeType<?>, RecipeType<DepotRecipe>> DEPOT_TYPE =
-            TYPES.register("depot", () -> new RecipeType<>() {
+            TYPES.register("depot", () -> new RecipeType<DepotRecipe>() {
                 @Override
                 public String toString() {
                     return "depot";
@@ -32,7 +32,7 @@ public class TekoraRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ApplyingRecipe>> APPLYING_SERIALIZER =
             SERIALIZERS.register("applying", () -> new RecipeSerializer<>(ApplyingRecipe.CODEC, ApplyingRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeType<?>, RecipeType<ApplyingRecipe>> APPLYING_TYPE =
-            TYPES.register("applying", () -> new RecipeType<>() {
+            TYPES.register("applying", () -> new RecipeType<ApplyingRecipe>() {
                 @Override
                 public String toString() {
                     return "applying";
@@ -42,7 +42,7 @@ public class TekoraRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PrintingRecipe>> PRINTING_SERIALIZER =
             SERIALIZERS.register("printing", () -> new RecipeSerializer<>(PrintingRecipe.CODEC, PrintingRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeType<?>, RecipeType<PrintingRecipe>> PRINTING_TYPE =
-            TYPES.register("printing", () -> new RecipeType<>() {
+            TYPES.register("printing", () -> new RecipeType<PrintingRecipe>() {
                 @Override
                 public String toString() {
                     return "printing";
@@ -52,7 +52,7 @@ public class TekoraRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BasinRecipe>> BASIN_SERIALIZER =
             SERIALIZERS.register("basin", () -> new RecipeSerializer<>(BasinRecipe.CODEC, BasinRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeType<?>, RecipeType<BasinRecipe>> BASIN_TYPE =
-            TYPES.register("basin", () -> new RecipeType<>() {
+            TYPES.register("basin", () -> new RecipeType<BasinRecipe>() {
                 @Override
                 public String toString() {
                     return "basin";
@@ -62,7 +62,7 @@ public class TekoraRecipes {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ReactionRecipe>> REACTION_SERIALIZER =
             SERIALIZERS.register("reaction", () -> new RecipeSerializer<>(ReactionRecipe.CODEC, ReactionRecipe.STREAM_CODEC));
     public static final DeferredHolder<RecipeType<?>, RecipeType<ReactionRecipe>> REACTION_TYPE =
-            TYPES.register("reaction", () -> new RecipeType<>() {
+            TYPES.register("reaction", () -> new RecipeType<ReactionRecipe>() {
                 @Override
                 public String toString() {
                     return "reaction";

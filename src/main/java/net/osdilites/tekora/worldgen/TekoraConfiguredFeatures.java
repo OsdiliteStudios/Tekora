@@ -5,12 +5,18 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.BlobFoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.StraightTrunkPlacer;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
@@ -29,6 +35,8 @@ public class TekoraConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> TIN_OVERWORLD_ORE = registerKey("tin_overworld_ore");
     public static final ResourceKey<ConfiguredFeature<?, ?>> LEAD_OVERWORLD_ORE = registerKey("lead_overworld_ore");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PLATINUM_OVERWORLD_ORE = registerKey("platinum_overworld_ore");
+
+    public static final ResourceKey<ConfiguredFeature<?, ?>> RUBBER_TREE = registerKey("rubber_tree");
 
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
 //        List<OreConfiguration.TargetBlockState> overworldZirconOres = List.of(
@@ -69,7 +77,14 @@ public class TekoraConfiguredFeatures {
                         OreConfiguration.target(deepslateReplaceables, TekoraBlocks.PLATINUM_ORE.get().defaultBlockState())), 5, 0.7f
         ));
 
-
+        register(context, RUBBER_TREE, Feature.TREE, new TreeConfiguration.TreeConfigurationBuilder(
+                BlockStateProvider.simple(TekoraBlocks.RUBBER_LOG.get()), 
+                new StraightTrunkPlacer(4, 3, 5), 
+                BlockStateProvider.simple(TekoraBlocks.RUBBER_LEAVES.get()),
+                new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 3),
+                new TwoLayersFeatureSize(1, 0, 1),
+                BlockStateProvider.simple(Blocks.GRASS_BLOCK) 
+                ).build());
 
     }
 

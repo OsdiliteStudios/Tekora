@@ -1,5 +1,6 @@
 package net.osdilites.tekora.event;
 
+import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -13,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
@@ -32,6 +34,7 @@ import net.osdilites.tekora.menu.models.ModularPartModel;
 import net.osdilites.tekora.menu.models.TekoraBlockRenderers;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @EventBusSubscriber(modid = Tekora.MODID)
@@ -129,6 +132,11 @@ public class ClientEvent {
     // Helper method:
     private static void registerChemicalModel(RegisterFluidModelsEvent event, int hexColor, TekoraFluids.ChemicalEntry entry) {
         event.register(createDefaultFluidModel(hexColor), entry.source(), entry.flowing());
+    }
+
+    @SubscribeEvent
+    public static void registerColoredBlocks(RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(List.of(BlockTintSources.foliage()), TekoraBlocks.RUBBER_LEAVES.get());
     }
 
     @SubscribeEvent

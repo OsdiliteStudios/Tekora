@@ -42,6 +42,11 @@ public class TekoraLootTableProvider extends BlockLootSubProvider {
 
         dropSelf(TekoraBlocks.STOVE_FURNACE.get());
 
+        dropSelf(TekoraBlocks.RUBBER_LOG.get());
+        dropSelf(TekoraBlocks.RUBBER_SAPLING.get());
+        add(TekoraBlocks.POTTED_RUBBER_SAPLING.get(), createPotFlowerItemTable(TekoraBlocks.RUBBER_SAPLING.get()));
+        add(TekoraBlocks.RUBBER_LEAVES.get(), block -> createLeavesDrops(block, TekoraBlocks.RUBBER_SAPLING.get(), NORMAL_LEAVES_SAPLING_CHANCES));
+
         addOre(TekoraBlocks.BAUXITE_ORE.get(), TekoraItems.BAUXITE.get());
 
         add(TekoraBlocks.COPPER_PIPE.get(), this::dropPipe);

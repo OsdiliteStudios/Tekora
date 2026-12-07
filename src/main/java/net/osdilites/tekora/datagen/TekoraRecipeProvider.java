@@ -111,7 +111,7 @@ public class TekoraRecipeProvider extends RecipeProvider {
 
         smeltingResultFromBase(TekoraItems.FIRE_BRICK.get(), TekoraItems.FIRE_CLAY_BALL.get());
         smeltingResultFromBase(TekoraItems.ALUMINUM_OXIDE.get(), TekoraItems.BAUXITE.get());
-        smeltingResultFromBase(TekoraItems.RUBBER.get(), TekoraItems.RAW_LATEX.get());
+        smeltingResultFromBase(TekoraItems.RUBBER.get(), TekoraItems.RUBBER_SAP.get());
 
         ReactionRecipeBuilder.createReactionRecipe(getReactionId(),
                 List.of(new Chemical(ChemicalIngredient.of(SoluteKey.MAGNESIUM, SoluteIngredient.SOLVATED), 1, 1),

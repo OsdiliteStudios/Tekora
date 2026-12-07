@@ -63,8 +63,6 @@ public class TekoraBlockTagProvider extends BlockTagsProvider {
 
         tag(BlockTags.LEAVES)
                 .add(TekoraBlocks.getKey(TekoraBlocks.RUBBER_LEAVES.get()));
-        tag(BlockTags.LOGS)
-                .add(TekoraBlocks.getKey(TekoraBlocks.RUBBER_LOG.get()));
         tag(BlockTags.JUNGLE_LOGS)
                 .add(TekoraBlocks.getKey(TekoraBlocks.RUBBER_LOG.get()));
         tag(BlockTags.OVERWORLD_NATURAL_LOGS)

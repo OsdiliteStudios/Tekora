@@ -61,16 +61,11 @@ public class TekoraSapLogBlock extends RotatedPillarBlock {
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
-        return new ItemStack(TekoraItems.RAW_LATEX.get());
-    }
-
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         Boolean extractable = state.getValue(EXTRACTABLE);
         if (extractable) {
             int randomCount = 2 + level.getRandom().nextInt(2);
-            Block.popResource(level, pos, new ItemStack(TekoraItems.RAW_LATEX.get(), randomCount));
+            Block.popResource(level, pos, new ItemStack(TekoraItems.RUBBER_SAP.get(), randomCount));
             BlockState newState = state.setValue(EXTRACTABLE, false);
             level.setBlock(pos, newState, Block.UPDATE_CLIENTS);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, newState));

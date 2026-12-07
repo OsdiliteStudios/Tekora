@@ -95,7 +95,7 @@ public class TekoraModelProvider extends ModelProvider {
         generateThermometerModel(itemModels, (ThermometerItem)TekoraItems.GALINSTAN_QUARTZ_THERMOMETER.get());
 
         itemModels.generateFlatItem(TekoraItems.RUBBER.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(TekoraItems.RAW_LATEX.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(TekoraItems.RUBBER_SAP.get(), ModelTemplates.FLAT_ITEM);
         
         generateLogModelWithPreexistingBlockState(blockModels, TekoraBlocks.RUBBER_LOG.get());
         blockModels.createTintedLeaves(TekoraBlocks.RUBBER_LEAVES.get(), TexturedModel.LEAVES, 0xFF48b518);

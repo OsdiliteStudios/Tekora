@@ -69,7 +69,7 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraItems.STEEL_ROD.get());
                         out.accept(TekoraItems.FIRE_BRICK.get());
                         out.accept(TekoraItems.FIRE_CLAY_BALL.get());
-                        out.accept(TekoraItems.RAW_LATEX.get());
+                        out.accept(TekoraItems.RUBBER_SAP.get());
                         out.accept(TekoraItems.RUBBER.get());
                         out.accept(TekoraItems.BAUXITE.get());
                         out.accept(TekoraItems.CINNABAR_SHARD.get());

@@ -1,7 +1,6 @@
 package net.osdilites.tekora.block;
 
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -26,9 +25,9 @@ import net.osdilites.tekora.block.entities.transporter.rotational.*;
 import net.osdilites.tekora.block.fluids.ChemicalLiquidBlock;
 import net.osdilites.tekora.fluid.TekoraFluids;
 import net.osdilites.tekora.item.TekoraItems;
+import net.osdilites.tekora.worldgen.TekoraTreeGrowers;
 import net.osdilites.tekora.block.basic.TekoraBaseBlock;
 
-import java.util.Properties;
 import java.util.function.Supplier;
 
 public class TekoraBlocks {
@@ -164,8 +163,7 @@ public class TekoraBlocks {
     );
     public static final DeferredHolder<Block, Block> RUBBER_SAPLING = createBlock(
         "rubber_sapling", 
-        // TODO add the grower
-        () -> new SaplingBlock(null, BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_SAPLING)
+        () -> new SaplingBlock(TekoraTreeGrowers.RUBBER, BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_SAPLING)
                 .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, "rubber_sapling")))
         )
     );

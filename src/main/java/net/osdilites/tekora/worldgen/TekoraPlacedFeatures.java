@@ -4,6 +4,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.OrePlacements;
+import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.Resource;
@@ -13,6 +15,7 @@ import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.osdilites.tekora.Tekora;
+import net.osdilites.tekora.block.TekoraBlocks;
 
 import java.util.List;
 
@@ -27,8 +30,15 @@ public class TekoraPlacedFeatures {
     public static final ResourceKey<PlacedFeature> SILVER_OVERWORLD_ORES_PLACED = registerKey("silver_overworld_ores_placed");
     public static final ResourceKey<PlacedFeature> PLATINUM_OVERWORLD_ORES_PLACED = registerKey("platinum_overworld_ores_placed");
 
+    public static final ResourceKey<PlacedFeature> RUBBER_TREE_PLACED = registerKey("rubber_tree_placed");
+
     public static void bootstrap(BootstrapContext<PlacedFeature> context) {
         var configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
+
+        register(context, RUBBER_TREE_PLACED, configuredFeatures.getOrThrow(TekoraConfiguredFeatures.RUBBER_TREE), 
+                VegetationPlacements.treePlacement(PlacementUtils.countExtra(3, 0.1f, 2), 
+                        TekoraBlocks.RUBBER_SAPLING.get()));
+
         register(context, NICKEL_OVERWORLD_ORES_PLACED, configuredFeatures.getOrThrow(TekoraConfiguredFeatures.NICKEL_OVERWORLD_ORE),
                 TekoraOrePlacements.commonOrePlacement(8, HeightRangePlacement.triangle(VerticalAnchor.absolute(-48), VerticalAnchor.absolute(48))));
 

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -62,7 +63,21 @@ public class DepotEntity extends AbstractModularCraftEntity {
             inventory.extract(inventory.getResource(0), 1, transaction);
 
             if (!consumeDeployedItem) {
-                int inserted = access.insert(ItemResource.of(output), output.getCount(), transaction);
+
+                ItemResource outputResource = ItemResource.of(output);
+                // special case for books; increment the generation, deteriorate
+                if (output.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
+                    var data = output.get(DataComponents.WRITTEN_BOOK_CONTENT);
+                    if (data.generation() < WrittenBookContent.MAX_GENERATION) {
+                        outputResource = outputResource.with(
+                            DataComponents.WRITTEN_BOOK_CONTENT, data.craftCopy());
+                    } else {
+                        transaction.close();
+                        return;
+                    }
+                }
+
+                int inserted = access.insert(outputResource, output.getCount(), transaction);
                 if (inserted == output.getCount()) {
                     transaction.commit();
                 } else {
@@ -111,8 +126,12 @@ public class DepotEntity extends AbstractModularCraftEntity {
                 int finalDamage = Math.min(currentDamage + damageDone, deployed.getMaxDamage());
                 deployed.setDamageValue(finalDamage);
                 // since deployed is just a copy, overwrite the changes in the actual slot
-                deployerAccess.exchange(ItemResource.of(deployed), deployerAccess.getAmount(), transaction);
-                
+                int amtToExchange = deployerAccess.getAmount();
+                int exchanged = deployerAccess.exchange(ItemResource.of(deployed), amtToExchange, transaction);
+                if (exchanged != amtToExchange) {
+                    transaction.close();
+                    return;
+                }
             } else {
                 int extracted = deployerAccess.extract(deployerAccess.getResource(), 1, transaction);
                 if (extracted != 1) {
@@ -121,8 +140,10 @@ public class DepotEntity extends AbstractModularCraftEntity {
                 }
             }
 
-            int inserted = access.insert(ItemResource.of(output), output.getCount(), transaction);
-            if (inserted == output.getCount()) {
+            // insertion for recipes that consume deployed item or reduce durability
+            int amtToInsert = output.getCount();
+            int inserted = access.insert(ItemResource.of(output), amtToInsert, transaction);
+            if (inserted == amtToInsert) {
                 transaction.commit();
             } else {
                 transaction.close();

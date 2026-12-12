@@ -1,0 +1,12 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 8.0,
+  "deployed": "#minecraft:shovels",
+  "ingredient": "minecraft:clay",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "count": 4,
+    "id": "minecraft:clay_ball"
+  }
+}

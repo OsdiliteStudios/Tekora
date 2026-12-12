@@ -1,0 +1,12 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 6.0,
+  "deployed": "minecraft:glass",
+  "ingredient": "minecraft:glass",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "count": 2,
+    "id": "minecraft:glass_bottle"
+  }
+}

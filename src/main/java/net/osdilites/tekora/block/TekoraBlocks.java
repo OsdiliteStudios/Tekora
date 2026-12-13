@@ -63,7 +63,7 @@ public class TekoraBlocks {
             createBlock("stove_furnace", StoveFurnace::new);
 
     public static final DeferredHolder<Block, Block> COPPER_PIPE =
-            createPipeBlock("copper_pipe", 0.8f, false, 12.0f);
+            createPipeBlock("copper_pipe", 0.8f, false, 12.0f, 0.385f, 401.0f);
 
     // megablock components
     public static final DeferredHolder<Block, KilnFurnace> KILN_FURNACE =
@@ -152,8 +152,8 @@ public class TekoraBlocks {
         return ret;
     }
 
-    private static DeferredHolder<Block, Block> createPipeBlock(String name, float chemResistance, boolean isPlastic, float maxTemp) {
-        DeferredHolder<Block, Block> ret = BLOCKS.register(name, () -> new TekoraPipe(name, chemResistance, isPlastic, maxTemp));
+    private static DeferredHolder<Block, Block> createPipeBlock(String name, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conducitivity) {
+        DeferredHolder<Block, Block> ret = BLOCKS.register(name, () -> new TekoraPipe(name, chemResistance, isPlastic, maxTemp, heatCapacity, conducitivity));
         // todo, make it so when the block gets placed, nbt/compound tags copy over or test it to make sure.
         TekoraItems.ITEMS.registerSimpleBlockItem(ret, () -> new Item.Properties().useBlockDescriptionPrefix().durability((int) TekoraPipeEntity.PIPE_DURABILITY));
         return ret;

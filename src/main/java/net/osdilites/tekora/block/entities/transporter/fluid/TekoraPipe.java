@@ -36,28 +36,33 @@ public class TekoraPipe extends BaseEntityBlock {
     private static final VoxelShape CENTER = Block.box(5, 5, 5, 11, 11, 11);
 
     private static final VoxelShape EAST = Shapes.or(
-            Block.box(0, 4, 4, 8, 12, 12),
-            Block.box(0, 3, 3, 2, 13, 13)
+            Block.box(8, 6, 6, 16, 10, 10),
+            Block.box(14, 5, 5, 16, 11, 11)
     );
+
     private static final VoxelShape WEST = Shapes.or(
-            Block.box(8, 4, 4, 16, 12, 12),
-            Block.box(14, 3, 3, 16, 13, 13)
+            Block.box(0, 6, 6, 8, 10, 10),
+            Block.box(0, 5, 5, 2, 11, 11)
     );
+
     private static final VoxelShape NORTH = Shapes.or(
-            Block.box(4, 4, 0, 12, 12, 8),
-            Block.box(3, 3, 0, 13, 13, 2)
+            Block.box(6, 6, 0, 10, 10, 8),
+            Block.box(5, 5, 0, 11, 11, 2)
     );
+
     private static final VoxelShape SOUTH = Shapes.or(
-            Block.box(4, 4, 8, 12, 12, 16),
-            Block.box(3, 3, 14, 13, 13, 16)
+            Block.box(6, 6, 8, 10, 10, 16),
+            Block.box(5, 5, 14, 11, 11, 16)
     );
-    private static final VoxelShape ABOVE = Shapes.or(
-            Block.box(4, 0, 4, 12, 8, 12),
-            Block.box(3, 0, 3, 13, 2, 13)
-    );
+
     private static final VoxelShape BELOW = Shapes.or(
-            Block.box(4, 8, 4, 12, 16, 12),
-            Block.box(3, 14, 3, 13, 16, 13)
+            Block.box(6, 0, 6, 10, 8, 10),
+            Block.box(5, 0, 5, 11, 2, 11)
+    );
+
+    private static final VoxelShape ABOVE = Shapes.or(
+            Block.box(6, 8, 6, 10, 16, 10),
+            Block.box(5, 14, 5, 11, 16, 11)
     );
 
     private static final VoxelShape[] SHAPES = shapes();
@@ -69,13 +74,13 @@ public class TekoraPipe extends BaseEntityBlock {
             for (int b = 0; b < 2; b++) {
                 VoxelShape joined1 = b == 0 ? joined : Shapes.or(joined, WEST);
                 for (int c = 0; c < 2; c++) {
-                    VoxelShape joined2 = c == 0 ? joined1 : Shapes.or(joined1, ABOVE);
+                    VoxelShape joined2 = c == 0 ? joined1 : Shapes.or(joined1, BELOW);
                     for (int d = 0; d < 2; d++) {
-                        VoxelShape joined3 = d == 0 ? joined2 : Shapes.or(joined2, BELOW);
+                        VoxelShape joined3 = d == 0 ? joined2 : Shapes.or(joined2, ABOVE);
                         for (int e = 0; e < 2; e++) {
                             VoxelShape joined4 = e == 0 ? joined3 : Shapes.or(joined3, NORTH);
                             for (int f = 0; f < 2; f++) {
-                                int val = f + e * 2 + d * 4 + c * 8 + b * 16 + a * 32;
+                                int val = f + (e << 1) + (d << 2) + (c << 3) + (b << 4) + (a << 5);
                                 shapes[val] = f == 0 ? joined4 : Shapes.or(joined4, SOUTH);
                             }
                         }
@@ -91,6 +96,8 @@ public class TekoraPipe extends BaseEntityBlock {
     private final float chemResistance;
     private final boolean isPlastic;
     private final float maxTemp; // in Minecraft temperature units
+    private final float heatCapacity;
+    private final float conductivity;
 
     private TekoraPipe(Properties properties) {
         super(properties.noOcclusion().requiresCorrectToolForDrops());
@@ -98,6 +105,8 @@ public class TekoraPipe extends BaseEntityBlock {
         this.chemResistance = 0.8f;
         this.isPlastic = false;
         this.maxTemp = 12.0f;
+        this.heatCapacity = 1.0f;
+        this.conductivity = 1.0f;
     }
 
     // here's the chemical coefficients for each metal
@@ -107,13 +116,15 @@ public class TekoraPipe extends BaseEntityBlock {
     //Aluminum 1.0
     //Titanium 0.1
 
-    public TekoraPipe(String name, float chemResistance, boolean isPlastic, float maxTemp) {
+    public TekoraPipe(String name, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity) {
         super(Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noOcclusion().requiresCorrectToolForDrops()
                 .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))));
         registerDefaultState(defaultBlockState().setValue(CONNECTION, 0).setValue(DISREPAIR, 0));
         this.chemResistance = chemResistance;
         this.isPlastic = isPlastic;
         this.maxTemp = maxTemp;
+        this.heatCapacity = heatCapacity;
+        this.conductivity = conductivity;
     }
 
     @Override
@@ -141,26 +152,29 @@ public class TekoraPipe extends BaseEntityBlock {
     }
 
     private void changeState(Level level, BlockState state, BlockPos pos) {
-        int orgVal = state.getValueOrElse(CONNECTION, 0);
-        BlockState newState = state;
-        BlockState aboveState = level.getBlockState(pos.above());
-        newState = newState.setValue(CONNECTION, aboveState.is(this) && aboveState.hasProperty(CONNECTION) ? orgVal | 0b001000 : orgVal & 0b110111);
+        int connection = state.getValueOrElse(CONNECTION, 0);
 
+        // boolean structure
+        // [isEast, isWest, isAbove, isBelow, isNorth, isSouth]
         BlockState belowState = level.getBlockState(pos.below());
-        newState = newState.setValue(CONNECTION, belowState.is(this) && belowState.hasProperty(CONNECTION) ? orgVal | 0b000100 : orgVal & 0b111011);
+        connection = belowState.is(this) && belowState.hasProperty(CONNECTION) ? connection | 0b001000 : connection & 0b110111;
+
+        BlockState aboveState = level.getBlockState(pos.above());
+        connection = aboveState.is(this) && aboveState.hasProperty(CONNECTION) ? connection | 0b000100 : connection & 0b111011;
 
         BlockState northState = level.getBlockState(pos.north());
-        newState = newState.setValue(CONNECTION, northState.is(this) && northState.hasProperty(CONNECTION) ? orgVal | 0b000010 : orgVal & 0b111101);
+        connection = northState.is(this) && northState.hasProperty(CONNECTION) ? connection | 0b000010 : connection & 0b111101;
 
         BlockState southState = level.getBlockState(pos.south());
-        newState = newState.setValue(CONNECTION, southState.is(this) && southState.hasProperty(CONNECTION) ? orgVal | 0b000001 : orgVal & 0b111110);
+        connection = southState.is(this) && southState.hasProperty(CONNECTION) ? connection | 0b000001 : connection & 0b111110;
 
         BlockState eastState = level.getBlockState(pos.east());
-        newState = newState.setValue(CONNECTION, eastState.is(this) && eastState.hasProperty(CONNECTION) ? orgVal | 0b100000 : orgVal & 0b011111);
+        connection = eastState.is(this) && eastState.hasProperty(CONNECTION) ? connection | 0b100000 : connection & 0b011111;
 
         BlockState westState = level.getBlockState(pos.west());
-        newState = newState.setValue(CONNECTION, westState.is(this) && westState.hasProperty(CONNECTION) ? orgVal | 0b010000 : orgVal & 0b101111);
+        connection = westState.is(this) && westState.hasProperty(CONNECTION) ? connection | 0b010000 : connection & 0b101111;
 
+        BlockState newState = state.setValue(CONNECTION, connection);
         level.setBlock(pos, newState, 3);
     }
 
@@ -186,7 +200,7 @@ public class TekoraPipe extends BaseEntityBlock {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TekoraPipeEntity(blockPos, blockState, chemResistance, isPlastic, maxTemp);
+        return new TekoraPipeEntity(blockPos, blockState, chemResistance, isPlastic, maxTemp, heatCapacity, conductivity);
     }
 
     @Override

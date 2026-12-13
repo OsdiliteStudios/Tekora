@@ -1,6 +1,7 @@
 package net.osdilites.tekora.block.entities.thermal;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -94,7 +95,7 @@ public abstract class AbstractThermalEntity extends BlockEntity implements MenuP
     }
 
     @Override
-    public float getContactArea() {
+    public float getContactArea(Direction dir) {
         return 1.0f;
     }
 

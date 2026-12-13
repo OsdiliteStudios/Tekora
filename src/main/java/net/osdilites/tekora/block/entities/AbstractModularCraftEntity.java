@@ -1,6 +1,7 @@
 package net.osdilites.tekora.block.entities;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -150,8 +151,8 @@ public abstract class AbstractModularCraftEntity extends BlockEntity implements 
     }
 
     @Override
-    public float getContactArea() {
-        return 0.6f;
+    public float getContactArea(Direction dir) {
+        return dir.getAxis().equals(Direction.Axis.Y) ? 1.0f : 0.6f;
     }
 
     @Override

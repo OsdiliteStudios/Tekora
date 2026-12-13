@@ -7,11 +7,17 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 import net.osdilites.tekora.data.PipeDurability;
 import net.osdilites.tekora.data.TekoraComponents;
+import net.osdilites.tekora.fluid.ChemicalFluidType;
 import net.osdilites.tekora.util.UtilFunctions;
 
 public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
@@ -22,6 +28,28 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
     private final float maxTemp;
     private final float heatCapacity;
     private final float conductivity;
+
+    private final int TANK_CAPACITY = 250;
+    private final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, TANK_CAPACITY) {
+        @Override
+        protected void onContentsChanged(int index, FluidStack previousContents) {
+            setChanged();
+            Level lvl = getLevel();
+            if (lvl != null && !lvl.isClientSide()) {
+                lvl.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+            }
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            return true;
+        }
+        // todo, for this value allow fluids to "mix", the "mixing" process may trigger a chemical reaction so keep that in mind on every tick.
+    };
+
+    // boolean structure
+    // [isEast, isWest, isAbove, isBelow, isNorth, isSouth]
+    private final TekoraPipeEntity[] neighbors = new TekoraPipeEntity[6];
 
     private float temp;
     public TekoraPipeEntity(BlockPos worldPosition, BlockState blockState, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity) {
@@ -40,10 +68,13 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
 
     public void tick(Level level, BlockPos pos, BlockState blockState) {
         if (!level.isClientSide()) {
-            float degradationRate = 0; // todo, make a fluid container and use the values in that
-            float diff = (float)UtilFunctions.getBiomeTemperature(level, pos) - maxTemp; // todo, we'll also use fluid temperature
+            FluidResource resource = tank.getResource(0);
+            float degradationRate = resource.isEmpty() ? 0 : (resource.getFluidType() instanceof ChemicalFluidType type ? (float)(isPlastic ? type.getPolymerDegradationRate() : type.getMetalDegradationRate()) : 0.00001f); // todo, make a fluid container and use the values in that
+            float diff = (float)(UtilFunctions.getBiomeTemperature(level, pos)) - maxTemp; // todo, we'll also use fluid temperature
             float tempInduced = diff > 0 ? (1 + diff + 4 * diff * diff) : 1;
             durability -= degradationRate * chemResistance * tempInduced * 0.05f;
+            temp = resource.getFluidType().getTemperature(); // todo, make this into like a map so we can store temperature alongside a fluid
+            // todo, make boiling points and melting points transform a fluid
 
             if (durability <= 125.0f) {
                 blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 3);
@@ -54,8 +85,53 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
             } else {
                 blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 0);
             }
+            for (TekoraPipeEntity entity : neighbors) {
+                if (entity != null) {
+                    int transferred = entity.transferFluid(resource);
+                    if (transferred > 0) {
+                        tank.set(0, resource, tank.getAmountAsInt(0) - transferred);
+                    }
+                }
+            }
             setChanged();
             level.setBlockAndUpdate(pos, blockState);
+        }
+    }
+
+    private int transferFluid(FluidResource resource) {
+        int amt = tank.getAmountAsInt(0);
+        if (amt < TANK_CAPACITY) {
+            try {
+                // todo, come up with a better equation for this
+                int added = 4000 / resource.getFluidType().getViscosity();
+                tank.set(0, resource, amt + added);
+                return added;
+            } catch (IllegalArgumentException _) {
+                return 0;
+            }
+        }
+        return 0;
+    }
+
+    public void addNeighbor(Direction dir, TekoraPipeEntity entity) {
+        switch (dir) {
+            case SOUTH -> neighbors[0] = entity;
+            case NORTH -> neighbors[1] = entity;
+            case DOWN -> neighbors[2] = entity;
+            case UP -> neighbors[3] = entity;
+            case WEST -> neighbors[4] = entity;
+            case EAST -> neighbors[5] = entity;
+        }
+    }
+
+    public void removeNeighbor(Direction dir) {
+        switch (dir) {
+            case SOUTH -> neighbors[0] = null;
+            case NORTH -> neighbors[1] = null;
+            case DOWN -> neighbors[2] = null;
+            case UP -> neighbors[3] = null;
+            case WEST -> neighbors[4] = null;
+            case EAST -> neighbors[5] = null;
         }
     }
 
@@ -73,6 +149,18 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
         this.durability = components.has(TekoraComponents.PIPE_DURABILITY) ? components.get(TekoraComponents.PIPE_DURABILITY).durability() : PIPE_DURABILITY;
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild("modcraft.tank", tank);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.child("modcraft.tank").ifPresent(tank::deserialize);
     }
 
     @Override

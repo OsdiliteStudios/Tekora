@@ -2,6 +2,7 @@ package net.osdilites.tekora.block.entities.transporter.fluid;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -153,29 +154,73 @@ public class TekoraPipe extends BaseEntityBlock {
 
     private void changeState(Level level, BlockState state, BlockPos pos) {
         int connection = state.getValueOrElse(CONNECTION, 0);
+        BlockEntity entity = level.getBlockEntity(pos);
 
         // boolean structure
         // [isEast, isWest, isAbove, isBelow, isNorth, isSouth]
-        BlockState belowState = level.getBlockState(pos.below());
-        connection = belowState.is(this) && belowState.hasProperty(CONNECTION) ? connection | 0b001000 : connection & 0b110111;
+        if (entity instanceof TekoraPipeEntity pipe) {
+            BlockState belowState = level.getBlockState(pos.below());
+            if (belowState.is(this) && belowState.hasProperty(CONNECTION) && level.getBlockEntity(pos.below()) instanceof TekoraPipeEntity testPipe) {
+                connection = connection | 0b001000;
+                testPipe.addNeighbor(Direction.UP, pipe);
+                pipe.addNeighbor(Direction.DOWN, testPipe);
+            } else {
+                connection = connection & 0b110111;
+                pipe.removeNeighbor(Direction.DOWN);
+            }
 
-        BlockState aboveState = level.getBlockState(pos.above());
-        connection = aboveState.is(this) && aboveState.hasProperty(CONNECTION) ? connection | 0b000100 : connection & 0b111011;
+            BlockState aboveState = level.getBlockState(pos.above());
+            if (aboveState.is(this) && aboveState.hasProperty(CONNECTION) && level.getBlockEntity(pos.above()) instanceof TekoraPipeEntity testPipe) {
+                connection = connection | 0b000100;
+                testPipe.addNeighbor(Direction.DOWN, pipe);
+                pipe.addNeighbor(Direction.UP, testPipe);
+            } else {
+                connection = connection & 0b111011;
+                pipe.removeNeighbor(Direction.UP);
+            }
 
-        BlockState northState = level.getBlockState(pos.north());
-        connection = northState.is(this) && northState.hasProperty(CONNECTION) ? connection | 0b000010 : connection & 0b111101;
+            BlockState northState = level.getBlockState(pos.north());
+            if (northState.is(this) && northState.hasProperty(CONNECTION) && level.getBlockEntity(pos.north()) instanceof TekoraPipeEntity testPipe) {
+                connection = connection | 0b000010;
+                testPipe.addNeighbor(Direction.SOUTH, pipe);
+                pipe.addNeighbor(Direction.NORTH, testPipe);
+            } else {
+                connection = connection & 0b111101;
+                pipe.removeNeighbor(Direction.NORTH);
+            }
 
-        BlockState southState = level.getBlockState(pos.south());
-        connection = southState.is(this) && southState.hasProperty(CONNECTION) ? connection | 0b000001 : connection & 0b111110;
+            BlockState southState = level.getBlockState(pos.south());
+            if (southState.is(this) && southState.hasProperty(CONNECTION) && level.getBlockEntity(pos.south()) instanceof TekoraPipeEntity testPipe) {
+                connection = connection | 0b000001;
+                testPipe.addNeighbor(Direction.NORTH, pipe);
+                pipe.addNeighbor(Direction.SOUTH, testPipe);
+            } else {
+                connection = connection & 0b111110;
+                pipe.removeNeighbor(Direction.SOUTH);
+            }
 
-        BlockState eastState = level.getBlockState(pos.east());
-        connection = eastState.is(this) && eastState.hasProperty(CONNECTION) ? connection | 0b100000 : connection & 0b011111;
+            BlockState eastState = level.getBlockState(pos.east());
+            if (eastState.is(this) && eastState.hasProperty(CONNECTION) && level.getBlockEntity(pos.east()) instanceof TekoraPipeEntity testPipe) {
+                connection = connection | 0b100000;
+                testPipe.addNeighbor(Direction.WEST, pipe);
+                pipe.addNeighbor(Direction.EAST, testPipe);
+            } else {
+                connection = connection & 0b011111;
+                pipe.removeNeighbor(Direction.EAST);
+            }
 
-        BlockState westState = level.getBlockState(pos.west());
-        connection = westState.is(this) && westState.hasProperty(CONNECTION) ? connection | 0b010000 : connection & 0b101111;
-
-        BlockState newState = state.setValue(CONNECTION, connection);
-        level.setBlock(pos, newState, 3);
+            BlockState westState = level.getBlockState(pos.west());
+            if (westState.is(this) && westState.hasProperty(CONNECTION) && level.getBlockEntity(pos.west()) instanceof TekoraPipeEntity testPipe) {
+                connection = connection | 0b010000;
+                testPipe.addNeighbor(Direction.EAST, pipe);
+                pipe.addNeighbor(Direction.WEST, testPipe);
+            } else {
+                connection = connection & 0b101111;
+                pipe.removeNeighbor(Direction.WEST);
+            }
+            BlockState newState = state.setValue(CONNECTION, connection);
+            level.setBlock(pos, newState, 3);
+        }
     }
 
     @Override

@@ -422,14 +422,14 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
      * shouldn't be possible to dupe solutes or materials in very specific edge cases
      * shouldn't be able to consume any other material once a recipe has been set
      *
-     * TODO rename some functions to better fit what they actually do
-     * TODO update function(s) for ReactionState that calls setHasAllFields(), and updates lookup maps
-     * TODO consider if lookup maps really are the right choice; is the complexity of maintaining them justified as 
+     * 
+     * 
+     * note consider if lookup maps really are the right choice; is the complexity of maintaining them justified as 
      *      opposed to simply just iterating through the handler?
+     *      answer: no
      * TODO verify if producing fluids from recipe work
      * TODO support for heterogenous catalysts (explicitly marked catalysts)
      * TODO support for homogenous catalysts (detect if an ingredient is on both sides of reaction)
-     * TODO, an unrelated material ingredient should not stop the transaction from attempting to extract
      * ...other todo items buried in the code
      */
 

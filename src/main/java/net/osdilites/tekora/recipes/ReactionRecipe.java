@@ -428,33 +428,37 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
      *      opposed to simply just iterating through the handler?
      *      answer: no
      * TODO verify if producing fluids from recipe work
-     * TODO support for heterogenous catalysts (explicitly marked catalysts)
-     * TODO support for homogenous catalysts (detect if an ingredient is on both sides of reaction)
      * ...other todo items buried in the code
      */
 
     // ---
 
-    public List<Chemical> getReactants() {
+    public List<Chemical> reactants() {
         return Collections.unmodifiableList(reactants);
     }
 
-    public List<Chemical> getProducts() {
+    public List<Chemical> products() {
         return Collections.unmodifiableList(products);
     }
 
-    public Catalyst getCatalyst() {
+    public Catalyst catalyst() {
         return catalyst;
+    }
+
+    public FluidIngredient solvent() {
+        return solvent;
     }
 
     // ---
 
 
     // the output from comparing lnQ with lnK.
+    @Deprecated
     public static class ReactionDirection {
         public static final int REVERSE = 1, EQUAL = 0, FORWARD = -1;
     }
 
+    @Deprecated
     public enum ReactionStatus {
         IDLE, 
         ACTIVE,
@@ -462,7 +466,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
     }
 
     // assume that there will only be two distinct inventories to deal with
-
+    @Deprecated
     public static class IngredientValue {
         // info from the Chemical object
         public final ChemicalIngredient ingredient;
@@ -489,6 +493,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
     }
 
     // initialize only once for each side of the chemical reaction.
+    @Deprecated
     public static class ReactionMap {
         // okay, let's not worry about raw arrays and cache locality for now
         // worry about getting the new system that takes into account other requirements,
@@ -529,6 +534,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
 
     /// structure supporting (hopefully) fast lookups and stores status of entity after each craft 
     /// instantiate this only once for the lifetime of the block entity supporting reaction recipes
+    @Deprecated
     public static class ReactionState {
         // for if reaction recipe crafting is interrupted,
         // but the recipe doesn't immediately switch to another reaction recipe,
@@ -814,6 +820,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
     /// Used to restrict which indices to check and output to 
     /// for entities that share output and input in the same handler.
     // TODO use this when dealing with overflow
+    @Deprecated
     public record OutputBound(int minIndex, int maxIndex) { 
         /// Bounds are inclusive.
         public OutputBound(int minIndex, int maxIndex) {
@@ -828,6 +835,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
         }
     }
 
+    @Deprecated
     public static class ReactionContext {
         public ReactionMap reactantState;
         public ReactionMap productState;
@@ -862,6 +870,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
     /// note, only call the fill methods when the recipe changes 
     /// @param solventVolume is volume of the fluid in tank
     /// @param context is object to write ReactionMap and ReactionState info to
+    @Deprecated
     public void fillReactionState(double solventVolume, ReactionContext context) {
         // these are references, not copies.
         List<Chemical> reactantChemicals = reactants;
@@ -1464,6 +1473,7 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
         return true;
     }
 
+    @Deprecated
     public void modifyCrafterInventory(ReactionContext dat, int direction, double rateTicks) {
         dat.tracker.addQueuedLookupEntries(dat);
         try (Transaction transaction = Transaction.openRoot()) {

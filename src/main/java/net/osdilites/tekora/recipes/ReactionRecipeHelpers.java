@@ -28,6 +28,7 @@ import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.data.SoluteKey;
 import net.osdilites.tekora.data.Solutes;
 import net.osdilites.tekora.data.TekoraComponents;
+import net.osdilites.tekora.recipes.ingredient.Catalyst;
 import net.osdilites.tekora.recipes.ingredient.Chemical;
 import net.osdilites.tekora.recipes.ingredient.ChemicalIngredient;
 import net.osdilites.tekora.recipes.ingredient.MaterialIngredient;
@@ -134,7 +135,7 @@ public class ReactionRecipeHelpers {
         }
 
         public boolean matchesRecipe(ReactionRecipe recipe) {
-            return activeRecipeHash == recipe.hashCode();
+            return this.activeRecipeHash == recipe.hashCode();
         }
 
         public void setRecipe(ReactionRecipe recipe) {
@@ -149,24 +150,37 @@ public class ReactionRecipeHelpers {
         public void putProgressEntry(ChemicalIngredient key) {
             ingredientProgress.putIfAbsent(key, 0.0);
         }
-    
+
+        /// reactionRecipe matches() method must guarantee that at least one of the sides has all of the ingredients present
         public void updateHasAllFields(ReactionContext context, Set<ChemicalIngredient> presentIngredients) {
             ReactionMap reactantMap = context.reactantMap; 
             ReactionMap productMap = context.productMap;
             this.hasAllReactants = presentIngredients.containsAll(reactantMap.keys());
             this.hasAllProducts = presentIngredients.containsAll(productMap.keys());
 
-            // reactionRecipe matches() method must guarantee that at least one of the sides has all of the ingredients present
             if (!this.hasAllProducts && !this.hasAllReactants) {
                 String msg = "hasAllReactants and hasAllProducts cannot both be false";
-                throw new IllegalStateException(msg);
+                // okay, I relent
+                Tekora.LOGGER.error(msg);
+                context.state.status = ReactionStatus.EMPTY;
             }
+        }
+
+        public void clear() {
+            this.hasAllProducts = false;
+            this.hasAllReactants = false;
+            // note, ingredientProg is not cleared here since it
+            // is possible that a reaction crafter may run out of ingredients,
+            // but not change to a different recipe.
+
+            // it would be useful to players if partial material ingredients
+            // are preserved between recipes that share the same materials.
+            // u could implement a way to "hard clear" upon recipe switch
         }
     }
 
     /// Used to restrict which indices to check and output to 
     /// for entities that share output and input in the same handler.
-    // TODO use this when dealing with overflow
     public record OutputBound(int minIndex, int maxIndex) { 
         /// Bounds are inclusive.
         public OutputBound(int minIndex, int maxIndex) {
@@ -193,6 +207,8 @@ public class ReactionRecipeHelpers {
         public @Nullable OutputBound itemBounds;
         public @Nullable OutputBound fluidBounds;
 
+        private FluidIngredient solvent;
+
         public ReactionContext(
             ItemStacksResourceHandler inventoryRef,
             FluidStacksResourceHandler tankRef
@@ -215,9 +231,9 @@ public class ReactionRecipeHelpers {
             @Nullable OutputBound inventoryBounds,
             @Nullable OutputBound tankBounds
         ) {
-            this.reactantMap = new ReactionMap(ReactionSide.REACTANTS);
-            this.productMap = new ReactionMap(ReactionSide.PRODUCTS);
-            this.state = new ReactionState();
+            this.reactantMap = reactantMap;
+            this.productMap = productMap;
+            this.state = state;
             this.inventory = inventoryRef;
             this.tank = tankRef;
             this.itemBounds = inventoryBounds != null ? inventoryBounds : new OutputBound(0, inventoryRef.size());
@@ -267,7 +283,8 @@ public class ReactionRecipeHelpers {
                 break;
             }
 
-            // NOTE, a material ingredient CAN also hold solutes.
+            // NOTE, a material ingredient CAN also hold solutes,
+            // as is the case of a solvent being consumed as an ingredient
 
             if (!resource.has(TekoraComponents.SOLUTES_LIST)) continue;
             Solutes soluteMap = resource.get(TekoraComponents.SOLUTES_LIST);
@@ -280,6 +297,7 @@ public class ReactionRecipeHelpers {
                     // ???
                 } else {
                     soluteState = SoluteIngredient.SOLID;
+                    // if the solute is an item, do I have to force it into existence as an item if outputted?
                 }
 
                 // note, there's also the case of solutes being in bucket/bottle items, which is not covered here
@@ -300,7 +318,9 @@ public class ReactionRecipeHelpers {
         populateReactionSetFromHandler(context.inventory, context.productMap, presentIngredients);
         populateReactionSetFromHandler(context.tank, context.productMap, presentIngredients);
 
-        // only need to know which side of the reaction has all of the ingredients        
+        // only need to know which side of the reaction has all of the ingredients
+        // TODO: make this retain the hasAll fields if there is positive progress
+        // for material ingredient in progress map        
         context.state.updateHasAllFields(context, presentIngredients);
     }
 
@@ -313,15 +333,17 @@ public class ReactionRecipeHelpers {
      * @param solventVolume is volume of the fluid in tank
      * @param context is object to write ReactionMap and ReactionState info to
      */
-    public void fillReactionState(ReactionRecipe recipe, double solventVolume, ReactionContext context) {
+    public static void fillReactionState(ReactionRecipe recipe, double solventVolume, ReactionContext context) {
         // these are references, not copies.
-        List<Chemical> reactantChemicals = recipe.getReactants();
-        List<Chemical> productChemicals = recipe.getProducts();
+        List<Chemical> reactantChemicals = recipe.reactants();
+        List<Chemical> productChemicals = recipe.products();
 
         if (reactantChemicals.isEmpty() || productChemicals.isEmpty()) {
             throw new IllegalStateException("recipeChemicals shouldn't be empty");
         }
-        
+
+        context.solvent = recipe.solvent();
+
         if (!context.state.matchesRecipe(recipe)) {
             // clear the map objects since they are reused across recipe changes
             context.reactantMap.clear();
@@ -426,17 +448,37 @@ public class ReactionRecipeHelpers {
         IGNORE, 
         GOOD,
     }
+    
+    // this exists because of someone's petty nitpick with function arguments
+    private static class ExtractContext<S, T extends DataComponentHolder & Resource> { 
+        // required for generic extract function
+        BiFunction<T, Solutes, T> withFunc;
+        StacksResourceHandler<S, T> handler;
+
+        SolventContext solventContext;
+        // to subtract from material progress
+        Map<ChemicalIngredient, Double> reactionProg;
+
+        public ExtractContext(StacksResourceHandler<S, T> handler, BiFunction<T, Solutes, T> withFunc) { 
+            this.handler = handler;
+            this.withFunc = withFunc;
+        }
+        public ExtractContext<S, T> with(SolventContext solventContext, Map<ChemicalIngredient, Double> reactionProg) {
+            this.solventContext = solventContext;
+            this.reactionProg = reactionProg;
+            return this;
+        }
+
+    }
 
     // whatever the calling function provides as a slot, the resource MUST be there.
     // otherwise, have to reevaluate invariants.
     private static <S, T extends DataComponentHolder & Resource>
     TransactionAction attemptExtract(
-        StacksResourceHandler<S, T> handler,
+        ExtractContext<S, T> context,
         ChemicalIngredient chemIng,
         double amtConsumed,
         int slot,
-        BiFunction<T, Solutes, T> withFunc, /* required to make this a generic function */
-        Map<ChemicalIngredient, Double> reactionProg, /* to subtract from material progress */
         Transaction simTransaction
     ) {
         if (slot < 0) {
@@ -446,6 +488,11 @@ public class ReactionRecipeHelpers {
         }
 
         if (amtConsumed < 0.0) throw new IllegalArgumentException("amtConsumed < 0.0");
+
+        StacksResourceHandler<S, T> handler = context.handler;
+        SolventContext solventInfo = context.solventContext;
+        BiFunction<T, Solutes, T> withFunc = context.withFunc;
+        Map<ChemicalIngredient, Double> reactionProg = context.reactionProg;
 
         T resource = handler.getResource(slot);
         int count = handler.getAmountAsInt(slot);
@@ -482,7 +529,7 @@ public class ReactionRecipeHelpers {
             // ...reliant on parent function maintaining invariant that
             // handler matches with found ingredient
 
-            // TODO is all this checking even necessary
+            // TODO is all this checking even necessary? comment and find out
             MaterialIngredient matIng = chemIng.asMaterial();
             boolean matchesIngredient = false;
             if (matIng.isItem()) {
@@ -512,6 +559,14 @@ public class ReactionRecipeHelpers {
                 return TransactionAction.GOOD;
             }
 
+            // note, if this material is also a solvent, it should not be reduced to zero (for now).
+            if (solventInfo.slot == slot && solventInfo.count <= 1) {
+                // redundent check if above checks are complete
+                if (matIng.isFluid() && matIng.asFluid().test(solventInfo.resource.toStack(count)))
+                Tekora.LOGGER.debug("solvated ingredients must force solventVolume to be above 0");
+                return TransactionAction.CANCEL;
+            }
+
             // round to the "most negative" integer
             int amtDue = Math.abs((int)Math.floor(nextProg));
             for (int extractSlot = slot; extractSlot < handler.size(); ++extractSlot) {
@@ -538,22 +593,31 @@ public class ReactionRecipeHelpers {
     }
 
     private static class SolventContext {
-        public int solventSlot;
-        public FluidResource solventResource;
-        public int solventCount;
+        public int slot;
+        public FluidResource resource;
+        public int count;
     }
 
-    private static SolventContext solventInfoFromTank(FluidStacksResourceHandler tank) {
+    // find valid solvent slot
+    // null shouldn't normally be given (initialization method[s] must be called first), 
+    // but if it does, let slot just be the first slot with a fluidresource
+    private static SolventContext solventInfoFromTank(
+        FluidStacksResourceHandler tank, 
+        @Nullable FluidIngredient solventIng
+    ) {
         SolventContext solvent = new SolventContext();
-        solvent.solventSlot = -1;
-        solvent.solventResource = FluidResource.EMPTY;
-        solvent.solventCount = 0;
+        solvent.slot = -1;
+        solvent.resource = FluidResource.EMPTY;
+        solvent.count = 0;
         for (int slot = 0; slot < tank.size(); ++slot) {
             FluidResource resource = tank.getResource(slot);
-            if (!resource.isEmpty()) {
-                solvent.solventResource = resource;
-                solvent.solventSlot = slot;
-                solvent.solventCount = tank.getAmountAsInt(slot);
+            boolean matchingSolvent = solventIng != null 
+                ? solventIng.test(resource.toStack(1)) 
+                : true;
+            if (!resource.isEmpty() && matchingSolvent) {
+                solvent.resource = resource;
+                solvent.slot = slot;
+                solvent.count = tank.getAmountAsInt(slot);
                 break;
             }
         }
@@ -568,10 +632,10 @@ public class ReactionRecipeHelpers {
         Transaction simTransaction
     ) {
         SoluteIngredient soluteIng = chemIng.asSoluteIngredient();
-        int solventSlot = solventData.solventSlot;
-        int solventCount = solventData.solventCount;
+        int solventSlot = solventData.slot;
+        int solventCount = solventData.count;
         // reference
-        FluidResource solventResource = solventData.solventResource;
+        FluidResource solventResource = solventData.resource;
 
         switch (soluteIng.state()) {
             case SoluteIngredient.SOLVATED:
@@ -587,7 +651,7 @@ public class ReactionRecipeHelpers {
                 int extracted = dat.tank.extract(solventSlot, solventResource, solventCount, simTransaction);
                 int inserted = dat.tank.insert(solventSlot, newResource, solventCount, simTransaction);
                 // update the reference for next, directly in the solvent context object
-                solventData.solventResource = newResource;
+                solventData.resource = newResource;
                 if (extracted != inserted) {
                     return TransactionAction.CANCEL;
                 }
@@ -704,14 +768,22 @@ public class ReactionRecipeHelpers {
                 return false;
         }
         if (!inputHasAll) {
-            Tekora.LOGGER.debug("not all present for input side");
-            Tekora.LOGGER.debug("reactant : %s | products : %s\n", 
-                dat.state.hasAllReactants(), dat.state.hasAllProducts());
+            String format = "not all present for input side\nreactant : %s | products : %s\n";
+            Tekora.LOGGER.debug(String.format(format, dat.state.hasAllReactants(), dat.state.hasAllProducts()));
             dat.state.status = ReactionStatus.EMPTY;
             return false;
         }
 
-        // TODO, solvated ingredients must force solventVolume to be above 0
+        // nahh what if I did a funny thing where I brought back lookup sets but only
+        // had them for this function. I'd iterate through handlers once,
+        // checking each slot to see if they are an ingredient for the input
+        // side of the reaction, and saving their slot index in a map
+        // so I won't have to iterate through checked slots multiple times
+        // It'd still be O(nm), but with lower constant, and this is a micro-optimization
+        // (thus profiling should be done to ensure this change is actually significant)
+
+        SolventContext solventContext = solventInfoFromTank(dat.tank, dat.solvent);
+
         try (Transaction simTransaction = Transaction.open(transaction)) {
             
             boolean isExtractedAll = true;
@@ -728,16 +800,13 @@ public class ReactionRecipeHelpers {
                 Tekora.LOGGER.debug(String.format("inv | tank : %s | %s\n", presentInInventory, presentInTank));
 
                 TransactionAction action;
+
                 if (presentInInventory) {
-                    action = attemptExtract(
-                        dat.inventory, chemIng, amtConsumed, inventoryIdx,
-                        (res, sol) -> res.with(TekoraComponents.SOLUTES_LIST, sol), 
-                        reactionProg, simTransaction);
+                    var args = new ExtractContext<>(dat.inventory, (res, sol) -> res.with(TekoraComponents.SOLUTES_LIST, sol));
+                    action = attemptExtract(args.with(solventContext, reactionProg), chemIng, amtConsumed, inventoryIdx, simTransaction);
                 } else if (presentInTank) {
-                    action = attemptExtract(
-                        dat.tank, chemIng, amtConsumed, tankIdx,
-                        (res, sol) -> res.with(TekoraComponents.SOLUTES_LIST, sol), 
-                        reactionProg, simTransaction);
+                    var args = new ExtractContext<>(dat.tank, (res, sol) -> res.with(TekoraComponents.SOLUTES_LIST, sol));
+                    action = attemptExtract(args.with(solventContext, reactionProg), chemIng, amtConsumed, tankIdx, simTransaction);
                 } else {
                     // this shouldn't happen.
                     Tekora.LOGGER.error(chemIng.toString() + " can't be found in both handlers.");
@@ -761,13 +830,6 @@ public class ReactionRecipeHelpers {
                 return false; 
             }
 
-            // find valid solvent slot
-            // for now, let it just be the first slot with a fluidresource
-
-            // TODO given a recipe with required solvent, must check if that solvent is present
-            // should also move this out to a function that takes a fluid handler and 
-            // outputs a solvent context 
-            SolventContext solventContext = solventInfoFromTank(dat.tank);
             for (var entry : outputState.entries()) {
                 ChemicalIngredient chemIng = entry.getKey();
                 double coefficient = entry.getValue();
@@ -817,7 +879,7 @@ public class ReactionRecipeHelpers {
      * @param rateTicks How much of the output will be produced this tick.
      * @return Whether the transaction succeeded.
      */
-    public boolean modifyCrafterHandlers(ReactionContext dat, int direction, double rateTicks) {
+    public static boolean modifyCrafterHandlers(ReactionContext dat, int direction, double rateTicks) {
         boolean success;
         try (Transaction transaction = Transaction.openRoot()) {
             var progSnapshot = dat.state.ingredientProgress.entrySet().stream()
@@ -827,12 +889,34 @@ public class ReactionRecipeHelpers {
             if (success) {
                 transaction.commit();
                 dat.state.ingredientProgress = progSnapshot;
-                updateReactionStateFromHandler(dat);
             } else {
                 transaction.close();
             }
         }
+        // this should update regardless of whether the transaction succeeded, since 
+        // new valid inputs (refilling) could be added between transactions. 
+        updateReactionStateFromHandler(dat);
         return success;
+    }
+
+    
+    public static <S, T extends DataComponentHolder & Resource> 
+    double getHeterogenousCatalystReduction(ReactionRecipe recipe, StacksResourceHandler<S, T> handler) {
+        Catalyst catalyst = recipe.catalyst();
+        int slot = findResourceInHandler(handler, catalyst.catalyst());
+        return slot != -1 ? catalyst.energyRed() : 0.0;
+    }
+
+    public static Optional<ChemicalIngredient> getHomogenousCatalyst(ReactionContext context) {
+        // finding the homogenous catalyst is essentially finding the intersection of 2 sets,
+        // except this is limited to just one catalyst (for now)
+        var prodKeys = context.productMap.keys();
+        for (ChemicalIngredient chemIng : context.reactantMap.keys()) {
+            if (prodKeys.contains(chemIng)) {
+                return Optional.of(chemIng);
+            }
+        }
+        return Optional.empty();
     }
 
     // */

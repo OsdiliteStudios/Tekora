@@ -70,6 +70,10 @@ public record Solutes(@NotNull Map<SoluteKey, Double> dataMap) {
         return new Solutes(new HashMap<>());
     }
 
+    private boolean isLetterOrDigit(char c) {
+        return (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+    }
+
     public void modifyTooltip(List<Component> tooltip) {
         for (var entry : dataMap.entrySet()) {
             int charge = entry.getKey().charge();
@@ -114,7 +118,8 @@ public record Solutes(@NotNull Map<SoluteKey, Double> dataMap) {
                         charge /= 10;
                     }
                 }
-                if (formula.length() > 2 || (formula.charAt(1) >= 'A' && formula.charAt(1) <= 'Z') || (formula.charAt(1) >= '0' && formula.charAt(1) <= '9')) {
+                boolean alphaNum = formula.length() >= 2 && isLetterOrDigit(formula.charAt(1));
+                if (formula.length() > 2 || alphaNum) {
                     newFormula.insert(0, '(');
                     newFormula.append(')');
                 }

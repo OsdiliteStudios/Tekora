@@ -43,15 +43,10 @@ public class ReactionRecipeHelpers {
      * *fillStates be called only when the active reaction recipe changes
      * **lnQ, lnK, and rateTicks from ReactionRecipe could possibly use a rewrite
      *
-     * note consider if lookup maps really are the right choice; is the complexity of maintaining them justified as 
-     *      opposed to simply just iterating through the handler?
-     *      answer: no
-     * TODO verify if producing fluids from recipe work
-     *      extracting works...
-     * TODO, for bisulfate + water recipe, fix products not being produced
+     * note, pipeline currently only considers solvents to be non-solids. 
+     * irl solid solvents exist, though the current reactionRecipe schema uses 
+     * only fluidIngredients for solvents, which is fine enough
      *
-     * TODO, make the private extract helper robust against ts 
-     * ...other todo items buried in the code
      */
     
     /// The output from comparing lnQ with lnK.
@@ -239,10 +234,10 @@ public class ReactionRecipeHelpers {
             this.state = new ReactionState();
             this.inventory = inventoryRef;
             this.tank = tankRef;
-            this.itemBounds = new OutputBound(0, inventoryRef.size());
-            this.fluidBounds = new OutputBound(0, tankRef.size());
+            this.itemBounds = new OutputBound(0, inventoryRef.size() - 1);
+            this.fluidBounds = new OutputBound(0, tankRef.size() - 1);
         }
-
+        
         public ReactionContext(
             ReactionRecipe recipe,
             ReactionMap reactantMap,
@@ -259,8 +254,9 @@ public class ReactionRecipeHelpers {
             this.state = state;
             this.inventory = inventoryRef;
             this.tank = tankRef;
-            this.itemBounds = inventoryBounds != null ? inventoryBounds : new OutputBound(0, inventoryRef.size());
-            this.fluidBounds = tankBounds != null ? tankBounds : new OutputBound(0, tankRef.size());
+            // do not pass in handlers with 0 size to this constructor.
+            this.itemBounds = inventoryBounds != null ? inventoryBounds : new OutputBound(0, inventoryRef.size() - 1);
+            this.fluidBounds = tankBounds != null ? tankBounds : new OutputBound(0, tankRef.size() - 1);
         }
     }
 
@@ -427,6 +423,10 @@ public class ReactionRecipeHelpers {
         return withFunc.apply(original, nextSolutes);
     }
 
+    // note, these get only the first resource that an ingredient accepts, so if there is
+    // a material ingredient with more than one matching resource, these will not work.
+    // assume that ingredients are 1-to-1 w/ resources if this still works
+
     private static Optional<ItemResource> getItemResource(MaterialIngredient materialIng) {
         if (!materialIng.isItem()) return Optional.empty();
         Ingredient ingredient = materialIng.asItem();
@@ -477,6 +477,30 @@ public class ReactionRecipeHelpers {
         GOOD,
     }
 
+
+
+    private static class SolventContext {
+        public int slot;
+        public FluidResource resource;
+    }
+
+    // the solvent ingredient must be gotten from the recipe itself.
+    private static SolventContext solventInfoFromTank(FluidStacksResourceHandler tank, FluidIngredient solventIng) {
+        // find valid solvent slot
+        SolventContext solvent = new SolventContext();
+        solvent.slot = -1;
+        solvent.resource = FluidResource.EMPTY;
+        for (int slot = 0; slot < tank.size(); ++slot) {
+            FluidResource resource = tank.getResource(slot);
+            boolean matchingSolvent = solventIng.test(resource.toStack(1));
+            if (!resource.isEmpty() && matchingSolvent) {
+                solvent.resource = resource;
+                solvent.slot = slot;
+                break;
+            }
+        }
+        return solvent;
+    }
 
     
     // this exists because of someone's petty nitpick with function arguments
@@ -598,16 +622,18 @@ public class ReactionRecipeHelpers {
                 return TransactionAction.GOOD;
             }
 
+            // round to the "most negative" integer
+            int amtDue = Math.abs((int)Math.floor(nextProg));
+
             // note, if this material is also a solvent, it should not be reduced to zero (for now).
-            if (solventInfo.slot == slot && solventInfo.count <= 1) {
+            int solventCount = handler.getAmountAsInt(solventInfo.slot);
+            if (solventInfo.slot == slot && solventCount - amtDue <= 1) {
                 // redundant check if above checks are complete
                 if (matIng.isFluid() && matIng.asFluid().test(solventInfo.resource.toStack(count)))
                 Tekora.LOGGER.debug("solvated ingredients must force solventVolume to be above 0");
                 return TransactionAction.CANCEL;
             }
 
-            // round to the "most negative" integer
-            int amtDue = Math.abs((int)Math.floor(nextProg));
             for (int extractSlot = slot; extractSlot < handler.size(); ++extractSlot) {
                 int extracted = handler.extract(extractSlot, resource, amtDue, simTransaction);
                 amtDue -= extracted;
@@ -622,11 +648,6 @@ public class ReactionRecipeHelpers {
                 Tekora.LOGGER.debug("cannot replace extract, mat item");
                 return TransactionAction.CANCEL;
             }
-            if (solventInfo.slot == slot) {
-                // if extracting the solvent, make sure to update the solventCount 
-                // so that later inserts will not break
-                solventInfo.count = handler.getAmountAsInt(slot);
-            }
             // next prog is not positive. newProg should be positive. -2.75 - (-3.0) = .25
             double newProg = nextProg - Math.floor(nextProg);
             if (newProg < 0.0) throw new IllegalStateException("newProg < 0.0");
@@ -638,34 +659,6 @@ public class ReactionRecipeHelpers {
 
 
 
-    private static class SolventContext {
-        public int slot;
-        public FluidResource resource;
-        public int count;
-    }
-
-    // the solvent ingredient must be gotten from the recipe itself.
-    private static SolventContext solventInfoFromTank(FluidStacksResourceHandler tank, FluidIngredient solventIng) {
-        // find valid solvent slot
-        SolventContext solvent = new SolventContext();
-        solvent.slot = -1;
-        solvent.resource = FluidResource.EMPTY;
-        solvent.count = 0;
-        for (int slot = 0; slot < tank.size(); ++slot) {
-            FluidResource resource = tank.getResource(slot);
-            boolean matchingSolvent = solventIng.test(resource.toStack(1));
-            if (!resource.isEmpty() && matchingSolvent) {
-                solvent.resource = resource;
-                solvent.slot = slot;
-                solvent.count = tank.getAmountAsInt(slot);
-                break;
-            }
-        }
-        return solvent;
-    }
-    
-
-
     private static TransactionAction attemptInsertSolute(
         ChemicalIngredient chemIng,
         SolventContext solventData,
@@ -675,7 +668,8 @@ public class ReactionRecipeHelpers {
     ) {
         SoluteIngredient soluteIng = chemIng.asSoluteIngredient();
         int solventSlot = solventData.slot;
-        int solventCount = solventData.count;
+        // please make sure that this is updated by the other insert function,
+        // or else the transaction gets canceled or inserting is ignored
         FluidResource solventResource = solventData.resource;
 
         switch (soluteIng.state()) {
@@ -688,9 +682,10 @@ public class ReactionRecipeHelpers {
                 
                 FluidResource newResource = withNewSolutes(solventResource, soluteIng.value(), amtProduced,
                     (res, sol) -> res.with(TekoraComponents.SOLUTES_LIST, sol));
+                int currCount = dat.tank.getAmountAsInt(solventSlot);
                 // replacement
-                int extracted = dat.tank.extract(solventSlot, solventResource, solventCount, simTransaction);
-                int inserted = dat.tank.insert(solventSlot, newResource, solventCount, simTransaction);
+                int extracted = dat.tank.extract(solventSlot, solventResource, currCount, simTransaction);
+                int inserted = dat.tank.insert(solventSlot, newResource, currCount, simTransaction);
                 // update the reference for next, directly in the solvent context object
                 solventData.resource = newResource;
                 if (extracted != inserted) {
@@ -725,7 +720,7 @@ public class ReactionRecipeHelpers {
         final int firstItemOutputSlot = bound == null ? 0 : bound.minIndex();
         final int lastItemOutputSlot = bound == null ? handler.size() - 1 : bound.maxIndex(); 
         for (int slot = firstItemOutputSlot; slot <= lastItemOutputSlot; ++slot) {
-            inserted = handler.insert(slot, resource, amtRemaining, simTransaction);
+            inserted += handler.insert(slot, resource, amtRemaining, simTransaction);
             amtRemaining -= inserted;
             if (amtRemaining <= 0) {
                 break;
@@ -739,6 +734,7 @@ public class ReactionRecipeHelpers {
 
     private static TransactionAction attemptInsertMaterial(
         ChemicalIngredient chemIng,
+        SolventContext solventContext,
         Map<ChemicalIngredient, Double> reactionProg,
         ReactionContext dat,
         double amtProduced,
@@ -765,8 +761,13 @@ public class ReactionRecipeHelpers {
                 Tekora.LOGGER.error("can't find output resource from material");
                 return TransactionAction.CANCEL;
             };
+            if (resource.is(solventContext.resource.getFluid())) {
+                resource = resource.with(
+                    TekoraComponents.SOLUTES_LIST, 
+                    solventContext.resource.get(TekoraComponents.SOLUTES_LIST))
+                ;
+            }
             inserted = insertResource(resource, amt, dat.tank, dat.fluidBounds, simTransaction);
-
         } else  {
             ItemResource resource = getItemResource(matIng).orElse(null);
             if (resource == null) {
@@ -887,7 +888,7 @@ public class ReactionRecipeHelpers {
                     // solvated solutes virtually never deal with overflow.
                     action = attemptInsertSolute(chemIng, solventContext, dat, amtProduced, simTransaction);
                 } else if (chemIng.isMaterial()) {
-                    action = attemptInsertMaterial(chemIng, reactionProg, dat, amtProduced, simTransaction);
+                    action = attemptInsertMaterial(chemIng, solventContext, reactionProg, dat, amtProduced, simTransaction);
                 } else {
                     // this shouldn't happen.
                     Tekora.LOGGER.error(chemIng.toString() + " is neither solute nor material.");

@@ -403,8 +403,6 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
      * note consider if lookup maps really are the right choice; is the complexity of maintaining them justified as 
      *      opposed to simply just iterating through the handler?
      *      answer: no
-     * TODO verify if producing fluids from recipe work
-     * ...other todo items buried in the code
      */
 
     // ---

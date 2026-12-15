@@ -38,6 +38,8 @@ import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.mechanical.AbstractDeployingMachineEntity;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
 import net.osdilites.tekora.data.SoluteKey;
+import net.osdilites.tekora.data.Solutes;
+import net.osdilites.tekora.data.TekoraComponents;
 import net.osdilites.tekora.fluid.ChemicalFluidType;
 import net.osdilites.tekora.menu.BasinMenu;
 import net.osdilites.tekora.recipes.ReactionRecipe;
@@ -173,15 +175,15 @@ public class BasinEntity extends AbstractModularCraftEntity {
             return 0;
         }
         
+        // yummy test code
         // FluidResource resourceT = tank.getResource(0);
         // Map<SoluteKey, Double> dataT = new HashMap<SoluteKey, Double>();
-        // dataT.put(SoluteKey.SODIUM, 20000.0);
-        // dataT.put(SoluteKey.CHLORIDE, 20000.0);
+        // dataT.put(SoluteKey.BISULFATE, 20000.0);
+        // dataT.put(SoluteKey.OXIDE, 20000.0);
+        // dataT.put(SoluteKey.HYDROXIDE, 20000.0);
         // if (!resourceT.isEmpty() && resourceT.get(TekoraComponents.SOLUTES_LIST) == null) {
         //     FluidResource wat = resourceT.with(TekoraComponents.SOLUTES_LIST, new Solutes(dataT));
-        //     tank.set(0, wat, 1000);
-        //     if (level != null && !level.isClientSide())
-        //         level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+        //     tank.set(0, wat, tank.getAmountAsInt(0));
         // }
 
         if (type.equals(TekoraMechanicalRecipe.MIXER)) {
@@ -193,16 +195,16 @@ public class BasinEntity extends AbstractModularCraftEntity {
             ReactionRecipeInput input = new ReactionRecipeInput(ingredients, torque); // todo, replace torque with an actual more legit form of energy
             Optional<RecipeHolder<ReactionRecipe>> recipe = TekoraRecipes.getFirstRecipe((ServerLevel)level, TekoraRecipes.REACTION_TYPE.get(), input);
 
+            // TODO, fix this: solutes that are not part of the reaction may end up matching a recipe
+            // other than the intended one. example: HYDROXIDE, BISULFATE, and OXIDE can match 2 recipes,
+            // even though other conditions make only 1 recipe work
+            // TODO, a canReact() method that takes recipe and action, 
+            // and checks if recipe can actually run (see 1st part of modifyCrafterInventory impl)
+            
             // the volume check is to sloppily prevent a solute map update from
-            // crashing due to empty fluid resource in tank. note that
-            // transactions can take place in a separate thread
-            // TODO, make the private extract helper robust against ts 
+            // crashing due to empty fluid resource in tank.
             if (recipe.isEmpty() || volume <= 0.f) {
                 this.hasRxn = false;
-                // itemReactants.clear();
-                // itemProducts.clear();
-                // fluidReactants.clear();
-                // fluidProducts.clear();
                 reactants.clear();
                 products.clear();
                 state.clear();
@@ -227,7 +229,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
             this.lnK = accessedRec.getLnK(temperature);
 
             // disabled realistic rate law checking for now
-            float rate = .25f; //accessedRec.getRateTicks(liquidSolutes, temperature, (float)torque);
+            float rate = 2.1f; //accessedRec.getRateTicks(liquidSolutes, temperature, (float)torque);
             if (rate == 0) {
                 return 0;
             }
@@ -242,10 +244,8 @@ public class BasinEntity extends AbstractModularCraftEntity {
 
                 ReactionRecipeHelpers.modifyCrafterHandlers(context, action, rate);
 
-                if (level != null && !level.isClientSide()) {
-                    level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
-                    state.isDirty = false;
-                }
+                // note, do not call level.sendBlockUpdated here, as it is already called when the 
+                // transactions are committed in the modify helper.
 
                 // TODO: before adding onto basin entity's reaction recipe or modifying
                 // reaction recipe's "helpers," create *unit tests* that tests if an

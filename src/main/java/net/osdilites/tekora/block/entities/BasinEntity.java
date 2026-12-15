@@ -212,7 +212,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
             ReactionRecipe accessedRec = recipe.get().value();
 
             ReactionContext context = new ReactionContext(
-                reactants, products, state, inventory, tank, 
+                accessedRec, reactants, products, state, inventory, tank, 
                 new OutputBound(2, 10),
                 null
             );
@@ -220,7 +220,7 @@ public class BasinEntity extends AbstractModularCraftEntity {
             // something to debug, if you switch recipes fast enough, does it still register as present?
             if (!this.hasRxn) {
                 // description: use this to develop a map of indices containing reactants/products including those with solutes
-                ReactionRecipeHelpers.fillReactionState(accessedRec, volume, context);
+                ReactionRecipeHelpers.fillReactionState(volume, context);
                 this.hasRxn = true;
             }
             this.lnQ = accessedRec.getLnQ(liquidSolutes, volume);

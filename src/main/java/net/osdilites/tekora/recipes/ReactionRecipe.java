@@ -400,30 +400,6 @@ public final class ReactionRecipe implements TekoraGeneralRecipe<ReactionRecipeI
      * *fillStates be called once when there is an active reaction recipe
      * **lnQ, lnK, and rateTicks still need to be rewritten. hardcode values for now
      *
-     * if there were more handlers to consider, like an entity with multiple
-     * output fluidTanks and/or output inventories,
-     * then code would need to be rewritten in essentially every method
-     *
-     * this code is very very brittle and incomprehensible, but it "kind of" works with simple recipes
-     * simulateReactionStep's logic per type of ingredient and handler could be 
-     * put into private generic helpers if there was more time, and 
-     * redundant checks and logic could be cut down once the important invariants are
-     * identified and documented
-     *
-     * behaviors I wish are true:
-     *
-     * it should hold values that are constant for a running
-     * reaction, and only change/cleared if recipe changes
-     * 
-     * reactionState is the one that needs to be updated per tick.
-     * it should be the one to track totals of an ingredient across slots, and 
-     * be cleared completely on recipe change.
-     * 
-     * shouldn't be possible to dupe solutes or materials in very specific edge cases
-     * shouldn't be able to consume any other material once a recipe has been set
-     *
-     * 
-     * 
      * note consider if lookup maps really are the right choice; is the complexity of maintaining them justified as 
      *      opposed to simply just iterating through the handler?
      *      answer: no

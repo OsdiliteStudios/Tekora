@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.StacksResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
@@ -35,6 +36,19 @@ import net.osdilites.tekora.recipes.ingredient.MaterialIngredient;
 import net.osdilites.tekora.recipes.ingredient.SoluteIngredient;
 
 public class ReactionRecipeHelpers {
+
+    /* Pipeline
+     * recipeInputs + initialStates -> fillStates* -> lnQ vs lnK -> modifyInventories (transaction)
+     * 
+     * *fillStates be called only when the active reaction recipe changes
+     * **lnQ, lnK, and rateTicks from ReactionRecipe could possibly use a rewrite
+     *
+     * note consider if lookup maps really are the right choice; is the complexity of maintaining them justified as 
+     *      opposed to simply just iterating through the handler?
+     *      answer: no
+     * TODO verify if producing fluids from recipe work
+     * ...other todo items buried in the code
+     */
     
     /// The output from comparing lnQ with lnK.
     public static class ReactionDirection {
@@ -207,12 +221,14 @@ public class ReactionRecipeHelpers {
         public @Nullable OutputBound itemBounds;
         public @Nullable OutputBound fluidBounds;
 
-        private FluidIngredient solvent;
+        private ReactionRecipe recipe;
 
         public ReactionContext(
+            ReactionRecipe recipe,
             ItemStacksResourceHandler inventoryRef,
             FluidStacksResourceHandler tankRef
         ) {
+            this.recipe = recipe;
             this.reactantMap = new ReactionMap(ReactionSide.REACTANTS);
             this.productMap = new ReactionMap(ReactionSide.PRODUCTS);
             this.state = new ReactionState();
@@ -223,6 +239,7 @@ public class ReactionRecipeHelpers {
         }
 
         public ReactionContext(
+            ReactionRecipe recipe,
             ReactionMap reactantMap,
             ReactionMap productMap,
             ReactionState state,
@@ -231,6 +248,7 @@ public class ReactionRecipeHelpers {
             @Nullable OutputBound inventoryBounds,
             @Nullable OutputBound tankBounds
         ) {
+            this.recipe = recipe;
             this.reactantMap = reactantMap;
             this.productMap = productMap;
             this.state = state;
@@ -319,8 +337,10 @@ public class ReactionRecipeHelpers {
         populateReactionSetFromHandler(context.tank, context.productMap, presentIngredients);
 
         // only need to know which side of the reaction has all of the ingredients
-        // TODO: make this retain the hasAll fields if there is positive progress
-        // for material ingredient in progress map        
+
+        // note, if extraction only happens if prog is <= 0, then this may not be necessary
+        // (a recipe not matching due to item missing in handler will not run anyways)
+        presentIngredients.addAll(context.state.ingredientProgress.keySet());      
         context.state.updateHasAllFields(context, presentIngredients);
     }
 
@@ -333,16 +353,16 @@ public class ReactionRecipeHelpers {
      * @param solventVolume is volume of the fluid in tank
      * @param context is object to write ReactionMap and ReactionState info to
      */
-    public static void fillReactionState(ReactionRecipe recipe, double solventVolume, ReactionContext context) {
+    public static void fillReactionState(double solventVolume, ReactionContext context) {
         // these are references, not copies.
+        ReactionRecipe recipe = context.recipe;
+
         List<Chemical> reactantChemicals = recipe.reactants();
         List<Chemical> productChemicals = recipe.products();
 
         if (reactantChemicals.isEmpty() || productChemicals.isEmpty()) {
             throw new IllegalStateException("recipeChemicals shouldn't be empty");
         }
-
-        context.solvent = recipe.solvent();
 
         if (!context.state.matchesRecipe(recipe)) {
             // clear the map objects since they are reused across recipe changes
@@ -414,6 +434,8 @@ public class ReactionRecipeHelpers {
         return Optional.of(FluidResource.of(ingredient.fluids().get(0)));
     }
 
+
+
     private static <S, T extends DataComponentHolder & Resource> 
     int findResourceInHandler(StacksResourceHandler<S, T> handler, ChemicalIngredient chemIng) {
         for (int index = 0; index < handler.size(); ++index) {
@@ -438,16 +460,19 @@ public class ReactionRecipeHelpers {
                 }
             }
         }
-
         // not found!
         return -1;
     }
+
+
     
     private enum TransactionAction { 
         CANCEL, 
         IGNORE, 
         GOOD,
     }
+
+
     
     // this exists because of someone's petty nitpick with function arguments
     private static class ExtractContext<S, T extends DataComponentHolder & Resource> { 
@@ -468,8 +493,9 @@ public class ReactionRecipeHelpers {
             this.reactionProg = reactionProg;
             return this;
         }
-
     }
+
+
 
     // whatever the calling function provides as a slot, the resource MUST be there.
     // otherwise, have to reevaluate invariants.
@@ -486,7 +512,6 @@ public class ReactionRecipeHelpers {
             Tekora.LOGGER.error("really? can't find?", new IllegalStateException());
             return TransactionAction.CANCEL;
         }
-
         if (amtConsumed < 0.0) throw new IllegalArgumentException("amtConsumed < 0.0");
 
         StacksResourceHandler<S, T> handler = context.handler;
@@ -500,7 +525,7 @@ public class ReactionRecipeHelpers {
         // repeated note, only materials need reactionProg 
         boolean hasPartialAmt = reactionProg.get(chemIng) != null && chemIng.isMaterial();
 
-        if (resource.isEmpty() && !hasPartialAmt) {
+        if (ResourceHandlerUtil.isEmpty(resource, count) && !hasPartialAmt) {
             // check findResourceInHandler
             Tekora.LOGGER.error("resource is empty despite valid slot index", new IllegalStateException());
             return TransactionAction.CANCEL;
@@ -592,28 +617,24 @@ public class ReactionRecipeHelpers {
         return TransactionAction.GOOD;
     }
 
+
+
     private static class SolventContext {
         public int slot;
         public FluidResource resource;
         public int count;
     }
 
-    // find valid solvent slot
-    // null shouldn't normally be given (initialization method[s] must be called first), 
-    // but if it does, let slot just be the first slot with a fluidresource
-    private static SolventContext solventInfoFromTank(
-        FluidStacksResourceHandler tank, 
-        @Nullable FluidIngredient solventIng
-    ) {
+    // the solvent ingredient must be gotten from the recipe itself.
+    private static SolventContext solventInfoFromTank(FluidStacksResourceHandler tank, FluidIngredient solventIng) {
+        // find valid solvent slot
         SolventContext solvent = new SolventContext();
         solvent.slot = -1;
         solvent.resource = FluidResource.EMPTY;
         solvent.count = 0;
         for (int slot = 0; slot < tank.size(); ++slot) {
             FluidResource resource = tank.getResource(slot);
-            boolean matchingSolvent = solventIng != null 
-                ? solventIng.test(resource.toStack(1)) 
-                : true;
+            boolean matchingSolvent = solventIng.test(resource.toStack(1));
             if (!resource.isEmpty() && matchingSolvent) {
                 solvent.resource = resource;
                 solvent.slot = slot;
@@ -624,6 +645,8 @@ public class ReactionRecipeHelpers {
         return solvent;
     }
     
+
+
     private static TransactionAction attemptInsertSolute(
         ChemicalIngredient chemIng,
         SolventContext solventData,
@@ -634,7 +657,6 @@ public class ReactionRecipeHelpers {
         SoluteIngredient soluteIng = chemIng.asSoluteIngredient();
         int solventSlot = solventData.slot;
         int solventCount = solventData.count;
-        // reference
         FluidResource solventResource = solventData.resource;
 
         switch (soluteIng.state()) {
@@ -669,6 +691,8 @@ public class ReactionRecipeHelpers {
         return TransactionAction.GOOD;
     }
 
+
+
     private static <S, T extends DataComponentHolder & Resource>
     int insertResource(
         T resource,
@@ -691,6 +715,8 @@ public class ReactionRecipeHelpers {
         }
         return inserted;
     }
+
+
 
     private static TransactionAction attemptInsertMaterial(
         ChemicalIngredient chemIng,
@@ -741,6 +767,8 @@ public class ReactionRecipeHelpers {
         return TransactionAction.GOOD;
     }
 
+
+
     private static boolean simulateReactionStep(
         ReactionContext dat, 
         int direction, 
@@ -782,7 +810,7 @@ public class ReactionRecipeHelpers {
         // It'd still be O(nm), but with lower constant, and this is a micro-optimization
         // (thus profiling should be done to ensure this change is actually significant)
 
-        SolventContext solventContext = solventInfoFromTank(dat.tank, dat.solvent);
+        SolventContext solventContext = solventInfoFromTank(dat.tank, dat.recipe.solvent());
 
         try (Transaction simTransaction = Transaction.open(transaction)) {
             
@@ -808,8 +836,8 @@ public class ReactionRecipeHelpers {
                     var args = new ExtractContext<>(dat.tank, (res, sol) -> res.with(TekoraComponents.SOLUTES_LIST, sol));
                     action = attemptExtract(args.with(solventContext, reactionProg), chemIng, amtConsumed, tankIdx, simTransaction);
                 } else {
-                    // this shouldn't happen.
-                    Tekora.LOGGER.error(chemIng.toString() + " can't be found in both handlers.");
+                    // this can happen normally.
+                    Tekora.LOGGER.debug(chemIng.toString() + " can't be found in both handlers.");
                     isExtractedAll = false;
                     break;
                 }

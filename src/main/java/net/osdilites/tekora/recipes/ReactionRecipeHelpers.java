@@ -47,6 +47,10 @@ public class ReactionRecipeHelpers {
      *      opposed to simply just iterating through the handler?
      *      answer: no
      * TODO verify if producing fluids from recipe work
+     *      extracting works...
+     * TODO, for bisulfate + water recipe, fix products not being produced
+     *
+     * TODO, make the private extract helper robust against ts 
      * ...other todo items buried in the code
      */
     
@@ -183,6 +187,7 @@ public class ReactionRecipeHelpers {
         public void clear() {
             this.hasAllProducts = false;
             this.hasAllReactants = false;
+            this.hasReaction = false;
             // note, ingredientProg is not cleared here since it
             // is possible that a reaction crafter may run out of ingredients,
             // but not change to a different recipe.
@@ -545,6 +550,13 @@ public class ReactionRecipeHelpers {
             // replacement
             int extracted = handler.extract(slot, resource, count, simTransaction);
             int inserted = handler.insert(slot, newResource, count, simTransaction);
+            
+            // update the reference for inserts later, in case checking
+            // of solutes in the solvent has to be done for the solvent explicitly
+            if (newResource instanceof FluidResource fluidRes && solventInfo.slot == slot) {
+                solventInfo.resource = fluidRes;
+            }
+
             if (extracted != inserted) {
                 Tekora.LOGGER.error("cannot replace solute item");
                 return TransactionAction.CANCEL;
@@ -554,8 +566,9 @@ public class ReactionRecipeHelpers {
             // ...reliant on parent function maintaining invariant that
             // handler matches with found ingredient
 
-            // TODO is all this checking even necessary? comment and find out
             MaterialIngredient matIng = chemIng.asMaterial();
+
+            /* uncomment below block if there's ever a mysterious error relating to extracting material ingredients
             boolean matchesIngredient = false;
             if (matIng.isItem()) {
                 ItemResource itemResource = (ItemResource) resource;
@@ -573,6 +586,7 @@ public class ReactionRecipeHelpers {
                 Tekora.LOGGER.error("attemptExtract(): matchesIngredient false, provided slot is wrong");
                 return TransactionAction.CANCEL;
             }
+            // */
 
             // the "fractional" amount of the material
             double currProg = reactionProg.getOrDefault(chemIng, 0.0);
@@ -586,7 +600,7 @@ public class ReactionRecipeHelpers {
 
             // note, if this material is also a solvent, it should not be reduced to zero (for now).
             if (solventInfo.slot == slot && solventInfo.count <= 1) {
-                // redundent check if above checks are complete
+                // redundant check if above checks are complete
                 if (matIng.isFluid() && matIng.asFluid().test(solventInfo.resource.toStack(count)))
                 Tekora.LOGGER.debug("solvated ingredients must force solventVolume to be above 0");
                 return TransactionAction.CANCEL;
@@ -607,6 +621,11 @@ public class ReactionRecipeHelpers {
             if (amtDue > 0) {
                 Tekora.LOGGER.debug("cannot replace extract, mat item");
                 return TransactionAction.CANCEL;
+            }
+            if (solventInfo.slot == slot) {
+                // if extracting the solvent, make sure to update the solventCount 
+                // so that later inserts will not break
+                solventInfo.count = handler.getAmountAsInt(slot);
             }
             // next prog is not positive. newProg should be positive. -2.75 - (-3.0) = .25
             double newProg = nextProg - Math.floor(nextProg);
@@ -927,7 +946,7 @@ public class ReactionRecipeHelpers {
         return success;
     }
 
-    
+    /// Returns the activation energy reduced if a catalyst is present in the handler, or 0.0 otherwise.
     public static <S, T extends DataComponentHolder & Resource> 
     double getHeterogenousCatalystReduction(ReactionRecipe recipe, StacksResourceHandler<S, T> handler) {
         Catalyst catalyst = recipe.catalyst();
@@ -935,6 +954,7 @@ public class ReactionRecipeHelpers {
         return slot != -1 ? catalyst.energyRed() : 0.0;
     }
 
+    /// Returns the first ingredient present on both sides of the reaction, or null otherwise.
     public static Optional<ChemicalIngredient> getHomogenousCatalyst(ReactionContext context) {
         // finding the homogenous catalyst is essentially finding the intersection of 2 sets,
         // except this is limited to just one catalyst (for now)

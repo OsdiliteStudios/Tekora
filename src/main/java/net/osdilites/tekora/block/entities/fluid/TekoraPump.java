@@ -30,7 +30,7 @@ public class TekoraPump extends AbstractTekoraFluidHolder {
         super(properties.noOcclusion().requiresCorrectToolForDrops());
         registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
                 .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
-                .setValue(UP_FLOW, 0).setValue(DISREPAIR, 3));
+                .setValue(UP_FLOW, 0));
     }
 
     public TekoraPump(String name, float chemResistance, float maxTemp, float heatCapacity, float conductivity) {
@@ -39,7 +39,7 @@ public class TekoraPump extends AbstractTekoraFluidHolder {
                 chemResistance, false, maxTemp, heatCapacity, conductivity);
         registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
                 .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
-                .setValue(UP_FLOW, 0).setValue(DISREPAIR, 3));
+                .setValue(UP_FLOW, 0));
     }
 
     @Override

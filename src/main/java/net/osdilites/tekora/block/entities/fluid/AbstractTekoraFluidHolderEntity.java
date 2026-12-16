@@ -2,6 +2,8 @@ package net.osdilites.tekora.block.entities.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -87,14 +89,23 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
             temperature = resource.getFluidType().getTemperature(); // todo, make this into like a map so we can store temperature alongside a fluid
             // todo, make boiling points and melting points transform a fluid
 
+            int prev = blockState.getValue(TekoraBlockStateProperties.DISREPAIR);
+            boolean playSound;
             if (durability <= (maxDurability / 4)) {
                 blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 3);
+                playSound = prev != 3;
             } else if (durability <= (maxDurability / 2)) {
                 blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 2);
+                playSound = prev != 2;
             } else if (durability <= (3 * maxDurability / 4)) {
                 blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 1);
+                playSound = prev != 1;
             } else {
                 blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 0);
+                playSound = prev != 0;
+            }
+            if (playSound) {
+                level.playLocalSound(pos, isPlastic ? SoundEvents.WOOL_BREAK : SoundEvents.COPPER_BREAK, SoundSource.BLOCKS, 1, 1, false);
             }
             for (Direction dir : Direction.values()) {
                 boolean skip = switch (dir) {
@@ -137,11 +148,18 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                         try {
                             // if it's 3, we need to factor gravity assuming something is y
                             boolean applyGravity = dir.getAxis() == Direction.Axis.Y;
+                            if (value == 3 && recipValue == 3) {
 
-                            // todo, come up with a better equation for this
-                            float exactAmt = (float)this.capacity / resource.getFluidType().getTemperature();
-                            int added = (int)(exactAmt) + (random.nextFloat() <= exactAmt ? 1 : 0);
-                            tank.set(0, resource, amt + added);
+                            } else {
+                                // todo, come up with a better equation for this
+                                float exactAmt = (float)this.capacity / resource.getFluidType().getTemperature();
+                                int added = (int)(exactAmt) + (random.nextFloat() <= exactAmt ? 1 : 0);
+                                if (value == 1) {
+                                    tank.set(0, resource, amt + added);
+                                } else if (value == 2) {
+                                    //
+                                }
+                            }
 
                             // concept:
                             // if value is 1 and recipValue is 2 or 3 -> This block gets fluid added on to it, and removed from the neighbor
@@ -159,18 +177,21 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
     }
 
     public boolean applyWrench(Direction dir) {
-        IntegerProperty property = switch (dir) {
-            case NORTH -> TekoraBlockStateProperties.NORTH_FLOW;
-            case SOUTH -> TekoraBlockStateProperties.SOUTH_FLOW;
-            case UP -> TekoraBlockStateProperties.UP_FLOW;
-            case DOWN -> TekoraBlockStateProperties.DOWN_FLOW;
-            case EAST -> TekoraBlockStateProperties.EAST_FLOW;
-            case WEST -> TekoraBlockStateProperties.WEST_FLOW;
-        };
-        BlockState state = getBlockState();
-        if (state.hasProperty(property)) {
-            state.setValue(property, (state.getValue(property) + 1) % 4);
-            return true;
+        if (level != null) {
+            IntegerProperty property = switch (dir) {
+                case NORTH -> TekoraBlockStateProperties.NORTH_FLOW;
+                case SOUTH -> TekoraBlockStateProperties.SOUTH_FLOW;
+                case UP -> TekoraBlockStateProperties.UP_FLOW;
+                case DOWN -> TekoraBlockStateProperties.DOWN_FLOW;
+                case EAST -> TekoraBlockStateProperties.EAST_FLOW;
+                case WEST -> TekoraBlockStateProperties.WEST_FLOW;
+            };
+            BlockState state = getBlockState();
+            if (state.hasProperty(property)) {
+                state.setValue(property, (state.getValue(property) + 1) % 4);
+                level.sendBlockUpdated(getBlockPos(), state, state, 3);
+                return true;
+            }
         }
         return false;
     }

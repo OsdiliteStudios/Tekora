@@ -165,6 +165,25 @@ public class TekoraItems {
             msg += "Object temperature is " + sensitive.getTemperature() + " K\n";
           }
 
+          if (state.hasProperty(TekoraBlockStateProperties.NORTH_FLOW)) {
+            msg += "North: " + state.getValue(TekoraBlockStateProperties.NORTH_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.SOUTH_FLOW)) {
+            msg += "South: " + state.getValue(TekoraBlockStateProperties.SOUTH_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.EAST_FLOW)) {
+            msg += "East: " +  state.getValue(TekoraBlockStateProperties.EAST_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.WEST_FLOW)) {
+            msg += "West: " +  state.getValue(TekoraBlockStateProperties.WEST_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.UP_FLOW)) {
+            msg += "Up: " +  state.getValue(TekoraBlockStateProperties.UP_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.DOWN_FLOW)) {
+            msg += "Down: " +  state.getValue(TekoraBlockStateProperties.DOWN_FLOW) + ", ";
+          }
+
           if (ent instanceof AbstractShaftConnectableEntity rotational) {
             TekoraShaftBody body = rotational.getBody();
             // this method is unreliable

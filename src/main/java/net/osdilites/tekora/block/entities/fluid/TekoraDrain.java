@@ -29,6 +29,7 @@ public class TekoraDrain extends AbstractTekoraFluidHolder {
 
     private TekoraDrain(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(DOWN_FLOW, 0));
         this.chemResistance = 0.8f;
         this.maxTemp = 12.0f;
         this.heatCapacity = 1.0f;
@@ -39,7 +40,7 @@ public class TekoraDrain extends AbstractTekoraFluidHolder {
         super(Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noOcclusion().requiresCorrectToolForDrops()
                 .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))),
                 chemResistance, false, maxTemp, heatCapacity, conductivity);
-        registerDefaultState(defaultBlockState().setValue(DOWN_FLOW, 0).setValue(DISREPAIR, 3));
+        registerDefaultState(defaultBlockState().setValue(DOWN_FLOW, 0));
         this.chemResistance = chemResistance;
         this.maxTemp = maxTemp;
         this.heatCapacity = heatCapacity;

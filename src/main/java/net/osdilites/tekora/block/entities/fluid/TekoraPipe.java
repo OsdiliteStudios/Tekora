@@ -96,8 +96,7 @@ public class TekoraPipe extends AbstractTekoraFluidHolder {
         super(properties.noOcclusion().requiresCorrectToolForDrops(), 0.8f, false, 12.0f, 1.0f, 1.0f);
         registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
                 .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
-                .setValue(UP_FLOW, 0).setValue(DOWN_FLOW, 0)
-                .setValue(DISREPAIR, 3));
+                .setValue(UP_FLOW, 0).setValue(DOWN_FLOW, 0));
     }
 
     public TekoraPipe(String name, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity) {

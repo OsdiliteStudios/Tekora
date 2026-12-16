@@ -86,26 +86,27 @@ public abstract class AbstractTekoraFluidHolder extends BaseEntityBlock {
             state.setValue(DOWN_FLOW, belowState.hasProperty(UP_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(UP_FLOW)) {
-            BlockState belowState = level.getBlockState(pos.below());
-            state.setValue(UP_FLOW, belowState.hasProperty(DOWN_FLOW) ? 3 : 0);
+            BlockState aboveState = level.getBlockState(pos.above());
+            state.setValue(UP_FLOW, aboveState.hasProperty(DOWN_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(NORTH_FLOW)) {
-            BlockState belowState = level.getBlockState(pos.below());
-            state.setValue(NORTH_FLOW, belowState.hasProperty(SOUTH_FLOW) ? 3 : 0);
+            BlockState northState = level.getBlockState(pos.north());
+            state.setValue(NORTH_FLOW, northState.hasProperty(SOUTH_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(SOUTH_FLOW)) {
-            BlockState belowState = level.getBlockState(pos.below());
-            state.setValue(SOUTH_FLOW, belowState.hasProperty(NORTH_FLOW) ? 3 : 0);
+            BlockState southState = level.getBlockState(pos.south());
+            state.setValue(SOUTH_FLOW, southState.hasProperty(NORTH_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(EAST_FLOW)) {
-            BlockState belowState = level.getBlockState(pos.below());
-            state.setValue(EAST_FLOW, belowState.hasProperty(WEST_FLOW) ? 3 : 0);
+            BlockState eastState = level.getBlockState(pos.east());
+            state.setValue(EAST_FLOW, eastState.hasProperty(WEST_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(WEST_FLOW)) {
-            BlockState belowState = level.getBlockState(pos.below());
-            state.setValue(WEST_FLOW, belowState.hasProperty(EAST_FLOW) ? 3 : 0);
+            BlockState westState = level.getBlockState(pos.west());
+            state.setValue(WEST_FLOW, westState.hasProperty(EAST_FLOW) ? 3 : 0);
         }
-        level.setBlock(pos, state, 3);
+        //level.setBlock(pos, state, 3);
+        level.sendBlockUpdated(pos, state, state, 3);
     }
 
     @Override

@@ -72,7 +72,7 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
             float degradationRate = resource.isEmpty() ? 0 : (resource.getFluidType() instanceof ChemicalFluidType type ? (float)(isPlastic ? type.getPolymerDegradationRate() : type.getMetalDegradationRate()) : 0.00001f); // todo, make a fluid container and use the values in that
             float diff = (float)(UtilFunctions.getBiomeTemperature(level, pos)) - maxTemp; // todo, we'll also use fluid temperature
             float tempInduced = diff > 0 ? (1 + diff + 4 * diff * diff) : 1;
-            durability -= degradationRate * chemResistance * tempInduced * 0.05f;
+            durability -= degradationRate * tempInduced * 0.05f / chemResistance;
             temp = resource.getFluidType().getTemperature(); // todo, make this into like a map so we can store temperature alongside a fluid
             // todo, make boiling points and melting points transform a fluid
 

@@ -8,6 +8,7 @@ import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.mechanical.*;
 import net.osdilites.tekora.block.entities.thermal.StoveFurnaceEntity;
+import net.osdilites.tekora.block.entities.transporter.fluid.TekoraDrainEntity;
 import net.osdilites.tekora.block.entities.transporter.fluid.TekoraPipeEntity;
 import net.osdilites.tekora.block.entities.transporter.rotational.HandCrankEntity;
 import net.osdilites.tekora.block.entities.transporter.rotational.ShaftEntity;
@@ -84,7 +85,11 @@ public class TekoraBlockEntities {
 
     public static final Supplier<BlockEntityType<TekoraPipeEntity>> PIPE =
             BLOCK_ENTITIES.register("tekora_pipe", () -> new BlockEntityType<>(TekoraPipeEntity::new,
-                    Set.of(TekoraBlocks.COPPER_PIPE.get())));
+                    Set.of(TekoraBlocks.COPPER_PIPE.get(), TekoraBlocks.STEEL_PIPE.get(), TekoraBlocks.TEFLON_PIPE.get())));
+
+    public static final Supplier<BlockEntityType<TekoraDrainEntity>> DRAIN =
+            BLOCK_ENTITIES.register("tekora_drain", () -> new BlockEntityType<>(TekoraDrainEntity::new,
+                    Set.of()));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

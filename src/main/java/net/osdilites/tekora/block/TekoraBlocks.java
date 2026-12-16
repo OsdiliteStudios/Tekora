@@ -16,6 +16,8 @@ import net.osdilites.tekora.block.entities.Depot;
 import net.osdilites.tekora.block.entities.mechanical.*;
 import net.osdilites.tekora.block.entities.thermal.StoveFurnace;
 import net.osdilites.tekora.block.entities.thermal.KilnFurnace;
+import net.osdilites.tekora.block.entities.transporter.fluid.TekoraDrain;
+import net.osdilites.tekora.block.entities.transporter.fluid.TekoraDrainEntity;
 import net.osdilites.tekora.block.entities.transporter.fluid.TekoraPipe;
 import net.osdilites.tekora.block.entities.transporter.fluid.TekoraPipeEntity;
 import net.osdilites.tekora.block.entities.transporter.rotational.*;
@@ -24,6 +26,7 @@ import net.osdilites.tekora.fluid.TekoraFluids;
 import net.osdilites.tekora.item.TekoraItems;
 import net.osdilites.tekora.block.basic.TekoraBaseBlock;
 
+import java.util.*;
 import java.util.function.Supplier;
 
 public class TekoraBlocks {
@@ -62,8 +65,13 @@ public class TekoraBlocks {
     public static final DeferredHolder<Block, StoveFurnace> STOVE_FURNACE =
             createBlock("stove_furnace", StoveFurnace::new);
 
+    // tanks should have the same properties as pipes
     public static final DeferredHolder<Block, Block> COPPER_PIPE =
             createPipeBlock("copper_pipe", 0.8f, false, 12.0f, 0.385f, 401.0f);
+    public static final DeferredHolder<Block, Block> STEEL_PIPE =
+            createPipeBlock("steel_pipe", 0.8f, false, 32.0f, 0.5f, 16.0f);
+    public static final DeferredHolder<Block, Block> TEFLON_PIPE =
+            createPipeBlock("teflon_pipe", 0.98f, true, 10.4f, 1.0f, 0.25f);
 
     // megablock components
     public static final DeferredHolder<Block, KilnFurnace> KILN_FURNACE =
@@ -156,6 +164,13 @@ public class TekoraBlocks {
         DeferredHolder<Block, Block> ret = BLOCKS.register(name, () -> new TekoraPipe(name, chemResistance, isPlastic, maxTemp, heatCapacity, conducitivity));
         // todo, make it so when the block gets placed, nbt/compound tags copy over or test it to make sure.
         TekoraItems.ITEMS.registerSimpleBlockItem(ret, () -> new Item.Properties().useBlockDescriptionPrefix().durability((int) TekoraPipeEntity.PIPE_DURABILITY));
+        return ret;
+    }
+
+    private static DeferredHolder<Block, Block> createDrainBlock(String name, float chemResistance, float maxTemp, float heatCapacity, float conducitivity) {
+        DeferredHolder<Block, Block> ret = BLOCKS.register(name, () -> new TekoraDrain(name, chemResistance, maxTemp, heatCapacity, conducitivity));
+        // todo, make it so when the block gets placed, nbt/compound tags copy over or test it to make sure.
+        TekoraItems.ITEMS.registerSimpleBlockItem(ret, () -> new Item.Properties().useBlockDescriptionPrefix().durability((int) TekoraDrainEntity.DRAIN_DURABILITY));
         return ret;
     }
 

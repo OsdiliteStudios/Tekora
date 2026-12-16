@@ -16,6 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import org.jspecify.annotations.Nullable;
 
+@Deprecated
 public abstract class AbstractTekoraPipe extends BaseEntityBlock {
     protected static final IntegerProperty CONNECTION = TekoraBlockStateProperties.CONNECTION;
 

@@ -8,6 +8,8 @@ import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.crafters.BasinEntity;
 import net.osdilites.tekora.block.entities.crafters.DepotEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraPumpEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraFluidTankEntity;
 import net.osdilites.tekora.block.entities.mechanical.*;
 import net.osdilites.tekora.block.entities.thermal.StoveFurnaceEntity;
 import net.osdilites.tekora.block.entities.fluid.TekoraDrainEntity;
@@ -91,6 +93,13 @@ public class TekoraBlockEntities {
 
     public static final Supplier<BlockEntityType<TekoraDrainEntity>> DRAIN =
             BLOCK_ENTITIES.register("tekora_drain", () -> new BlockEntityType<>(TekoraDrainEntity::new,
+                    Set.of()));
+
+    public static final Supplier<BlockEntityType<TekoraPumpEntity>> PUMP =
+            BLOCK_ENTITIES.register("tekora_pump", () -> new BlockEntityType<>(TekoraPumpEntity::new,
+                    Set.of()));
+    public static final Supplier<BlockEntityType<TekoraFluidTankEntity>> FLUID_TANK =
+            BLOCK_ENTITIES.register("tekora_fluid_tank", () -> new BlockEntityType<>(TekoraFluidTankEntity::new,
                     Set.of()));
 
     public static void register(IEventBus eventBus) {

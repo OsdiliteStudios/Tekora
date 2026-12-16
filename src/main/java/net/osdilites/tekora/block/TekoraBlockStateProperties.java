@@ -14,7 +14,7 @@ public class TekoraBlockStateProperties {
     public static final IntegerProperty DISREPAIR = IntegerProperty.create("disrepair", 0, 4);
 
     // tank properties, determine whether something flows in or out of a tank
-    // 0 means flow depends on physics, 1 means flow in, 2 means flow out, 3 no flow
+    // 0 no flow, 1 means flow in, 2 means flow out, 3 flow depends on physics
     // a wrench should be able to change behavior, it is 0 by default.
     // possible idea, replace connection with flow, and use 0 for no connection and 3 for yes connection.
     public static final IntegerProperty EAST_FLOW = IntegerProperty.create("east_flow", 0, 3);

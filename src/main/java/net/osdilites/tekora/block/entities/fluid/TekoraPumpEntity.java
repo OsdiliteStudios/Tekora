@@ -2,39 +2,23 @@ package net.osdilites.tekora.block.entities.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.osdilites.tekora.block.entities.IHeatSensitive;
+import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 
-public class TekoraPumpEntity extends BlockEntity implements IHeatSensitive, IFluidContainer {
-    public TekoraPumpEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState) {
-        super(type, worldPosition, blockState);
+public class TekoraPumpEntity extends AbstractTekoraFluidHolderEntity {
+    public static final float PUMP_DURABILITY = 1000.0f;
+
+    public TekoraPumpEntity(BlockPos worldPosition, BlockState blockState, float chemResistance, float maxTemp, float heatCapacity, float conductivity) {
+        super(TekoraBlockEntities.PUMP.get(), worldPosition, blockState, chemResistance, false, maxTemp, heatCapacity, conductivity, 1000);
+        this.durability = PUMP_DURABILITY;
     }
 
-    @Override
-    public float getHeatCapacity() {
-        return 0;
-    }
-
-    @Override
-    public float getConductivity() {
-        return 0;
+    public TekoraPumpEntity(BlockPos worldPosition, BlockState blockState) {
+        this(worldPosition, blockState, 0.8f, 12.0f, 1.0f, 1.0f);
     }
 
     @Override
     public float getContactArea(Direction dir) {
-        return 0;
-    }
-
-    @Override
-    public float getTemperature() {
-        return 0;
-    }
-
-    @Override
-    public int transferFluid(FluidResource resource) {
-        return 0;
+        return dir.getAxis().equals(Direction.Axis.Y) ? 1.0f : 0.8f;
     }
 }

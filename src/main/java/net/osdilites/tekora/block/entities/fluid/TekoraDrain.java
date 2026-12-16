@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -16,13 +17,8 @@ import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import org.jspecify.annotations.Nullable;
 
-public class TekoraDrain extends BaseEntityBlock {
-    protected static final IntegerProperty EAST_FLOW = TekoraBlockStateProperties.EAST_FLOW;
-    protected static final IntegerProperty WEST_FLOW = TekoraBlockStateProperties.WEST_FLOW;
-    protected static final IntegerProperty NORTH_FLOW = TekoraBlockStateProperties.NORTH_FLOW;
-    protected static final IntegerProperty SOUTH_FLOW = TekoraBlockStateProperties.SOUTH_FLOW;
+public class TekoraDrain extends AbstractTekoraFluidHolder {
     protected static final IntegerProperty DOWN_FLOW = TekoraBlockStateProperties.DOWN_FLOW;
-    protected static final IntegerProperty DISREPAIR = TekoraBlockStateProperties.DISREPAIR;
 
     public static final MapCodec<TekoraDrain> CODEC = simpleCodec(TekoraDrain::new);
 
@@ -41,10 +37,9 @@ public class TekoraDrain extends BaseEntityBlock {
 
     public TekoraDrain(String name, float chemResistance, float maxTemp, float heatCapacity, float conductivity) {
         super(Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noOcclusion().requiresCorrectToolForDrops()
-                .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))));
-        registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
-                .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
-                .setValue(DOWN_FLOW, 0).setValue(DISREPAIR, 0));
+                .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))),
+                chemResistance, false, maxTemp, heatCapacity, conductivity);
+        registerDefaultState(defaultBlockState().setValue(DOWN_FLOW, 0).setValue(DISREPAIR, 3));
         this.chemResistance = chemResistance;
         this.maxTemp = maxTemp;
         this.heatCapacity = heatCapacity;
@@ -59,14 +54,8 @@ public class TekoraDrain extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(EAST_FLOW);
-        builder.add(WEST_FLOW);
-        builder.add(NORTH_FLOW);
-        builder.add(SOUTH_FLOW);
         builder.add(DOWN_FLOW);
-        builder.add(DISREPAIR);
     }
-
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {

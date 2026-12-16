@@ -12,13 +12,10 @@ import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.basic.TekoraExperienceBlock;
 import net.osdilites.tekora.block.entities.crafters.Basin;
 import net.osdilites.tekora.block.entities.crafters.Depot;
+import net.osdilites.tekora.block.entities.fluid.*;
 import net.osdilites.tekora.block.entities.mechanical.*;
 import net.osdilites.tekora.block.entities.thermal.StoveFurnace;
 import net.osdilites.tekora.block.entities.thermal.KilnFurnace;
-import net.osdilites.tekora.block.entities.fluid.TekoraDrain;
-import net.osdilites.tekora.block.entities.fluid.TekoraDrainEntity;
-import net.osdilites.tekora.block.entities.fluid.TekoraPipe;
-import net.osdilites.tekora.block.entities.fluid.TekoraPipeEntity;
 import net.osdilites.tekora.block.entities.shafts.*;
 import net.osdilites.tekora.block.fluids.ChemicalLiquidBlock;
 import net.osdilites.tekora.fluid.TekoraFluids;
@@ -169,6 +166,19 @@ public class TekoraBlocks {
         DeferredHolder<Block, Block> ret = BLOCKS.register(name, () -> new TekoraDrain(name, chemResistance, maxTemp, heatCapacity, conducitivity));
         // todo, make it so when the block gets placed, nbt/compound tags copy over or test it to make sure.
         TekoraItems.ITEMS.registerSimpleBlockItem(ret, () -> new Item.Properties().useBlockDescriptionPrefix().durability((int) TekoraDrainEntity.DRAIN_DURABILITY));
+        return ret;
+    }
+
+    private static DeferredHolder<Block, Block> createPumpBlock(String name, float chemResistance, float maxTemp, float heatCapacity, float conducitivity) {
+        DeferredHolder<Block, Block> ret = BLOCKS.register(name, () -> new TekoraPump(name, chemResistance, maxTemp, heatCapacity, conducitivity));
+        // todo, make it so when the block gets placed, nbt/compound tags copy over or test it to make sure.
+        TekoraItems.ITEMS.registerSimpleBlockItem(ret, () -> new Item.Properties().useBlockDescriptionPrefix().durability((int) TekoraPumpEntity.PUMP_DURABILITY));
+        return ret;
+    }
+
+    private static DeferredHolder<Block, Block> createFluidTankBlock(String name, float chemResistance, float maxTemp, float heatCapacity, float conducitivity) {
+        DeferredHolder<Block, Block> ret = BLOCKS.register(name, () -> new TekoraFluidTank(name, chemResistance, maxTemp, heatCapacity, conducitivity));
+        TekoraItems.ITEMS.registerSimpleBlockItem(ret, () -> new Item.Properties().useBlockDescriptionPrefix());
         return ret;
     }
 

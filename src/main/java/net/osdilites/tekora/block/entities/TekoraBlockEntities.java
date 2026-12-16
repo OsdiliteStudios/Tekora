@@ -6,12 +6,14 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlocks;
+import net.osdilites.tekora.block.entities.crafters.BasinEntity;
+import net.osdilites.tekora.block.entities.crafters.DepotEntity;
 import net.osdilites.tekora.block.entities.mechanical.*;
 import net.osdilites.tekora.block.entities.thermal.StoveFurnaceEntity;
-import net.osdilites.tekora.block.entities.transporter.fluid.TekoraDrainEntity;
-import net.osdilites.tekora.block.entities.transporter.fluid.TekoraPipeEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.HandCrankEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.ShaftEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraDrainEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraPipeEntity;
+import net.osdilites.tekora.block.entities.shafts.HandCrankEntity;
+import net.osdilites.tekora.block.entities.shafts.ShaftEntity;
 import net.osdilites.tekora.block.entities.thermal.KilnFurnaceEntity;
 
 import java.util.Set;

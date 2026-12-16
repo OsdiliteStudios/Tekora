@@ -1,14 +1,15 @@
-package net.osdilites.tekora.block.entities.transporter.fluid;
+package net.osdilites.tekora.block.entities.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 import net.osdilites.tekora.util.UtilFunctions;
 
-public class TekoraDrainEntity extends BlockEntity implements IHeatSensitive {
+public class TekoraDrainEntity extends BlockEntity implements IHeatSensitive, IFluidContainer {
     public static final float DRAIN_DURABILITY = 1000.0f;
     private final float chemResistance;
     private final float maxTemp; // in Minecraft temperature units
@@ -48,5 +49,10 @@ public class TekoraDrainEntity extends BlockEntity implements IHeatSensitive {
     @Override
     public float getTemperature() {
         return this.temperature;
+    }
+
+    @Override
+    public int transferFluid(FluidResource resource) {
+        return 0;
     }
 }

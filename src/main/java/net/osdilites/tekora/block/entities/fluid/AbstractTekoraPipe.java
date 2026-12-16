@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities.transporter.fluid;
+package net.osdilites.tekora.block.entities.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;

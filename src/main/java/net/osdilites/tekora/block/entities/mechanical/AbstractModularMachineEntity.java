@@ -18,9 +18,9 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
-import net.osdilites.tekora.block.entities.transporter.rotational.GearType;
-import net.osdilites.tekora.block.entities.transporter.rotational.AbstractShaftConnectableEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.ShaftEntity;
+import net.osdilites.tekora.block.entities.shafts.GearType;
+import net.osdilites.tekora.block.entities.shafts.AbstractShaftConnectableEntity;
+import net.osdilites.tekora.block.entities.shafts.ShaftEntity;
 import net.osdilites.tekora.util.TekoraShaftBody;
 
 import javax.annotation.Nullable;

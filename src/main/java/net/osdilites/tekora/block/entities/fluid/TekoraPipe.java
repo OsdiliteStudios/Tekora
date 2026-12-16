@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities.transporter.fluid;
+package net.osdilites.tekora.block.entities.fluid;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -29,7 +29,13 @@ import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 import org.jspecify.annotations.Nullable;
 
 public class TekoraPipe extends BaseEntityBlock {
-    protected static final IntegerProperty CONNECTION = TekoraBlockStateProperties.CONNECTION;
+    protected static final IntegerProperty EAST_FLOW = TekoraBlockStateProperties.EAST_FLOW;
+    protected static final IntegerProperty WEST_FLOW = TekoraBlockStateProperties.WEST_FLOW;
+    protected static final IntegerProperty NORTH_FLOW = TekoraBlockStateProperties.NORTH_FLOW;
+    protected static final IntegerProperty SOUTH_FLOW = TekoraBlockStateProperties.SOUTH_FLOW;
+    protected static final IntegerProperty UP_FLOW = TekoraBlockStateProperties.UP_FLOW;
+    protected static final IntegerProperty DOWN_FLOW = TekoraBlockStateProperties.DOWN_FLOW;
+
     protected static final IntegerProperty DISREPAIR = TekoraBlockStateProperties.DISREPAIR;
 
     public static final MapCodec<TekoraPipe> CODEC = simpleCodec(TekoraPipe::new);
@@ -102,7 +108,10 @@ public class TekoraPipe extends BaseEntityBlock {
 
     private TekoraPipe(Properties properties) {
         super(properties.noOcclusion().requiresCorrectToolForDrops());
-        registerDefaultState(defaultBlockState().setValue(CONNECTION, 0).setValue(DISREPAIR, 0));
+        registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
+                .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
+                .setValue(UP_FLOW, 0).setValue(DOWN_FLOW, 0)
+                .setValue(DISREPAIR, 0));
         this.chemResistance = 0.8f;
         this.isPlastic = false;
         this.maxTemp = 12.0f;
@@ -120,7 +129,10 @@ public class TekoraPipe extends BaseEntityBlock {
     public TekoraPipe(String name, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity) {
         super(Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noOcclusion().requiresCorrectToolForDrops()
                 .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))));
-        registerDefaultState(defaultBlockState().setValue(CONNECTION, 0).setValue(DISREPAIR, 0));
+        registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
+                .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
+                .setValue(UP_FLOW, 0).setValue(DOWN_FLOW, 0)
+                .setValue(DISREPAIR, 0));
         this.chemResistance = chemResistance;
         this.isPlastic = isPlastic;
         this.maxTemp = maxTemp;
@@ -136,7 +148,12 @@ public class TekoraPipe extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(CONNECTION);
+        builder.add(EAST_FLOW);
+        builder.add(WEST_FLOW);
+        builder.add(NORTH_FLOW);
+        builder.add(SOUTH_FLOW);
+        builder.add(UP_FLOW);
+        builder.add(DOWN_FLOW);
         builder.add(DISREPAIR);
     }
 
@@ -153,87 +170,106 @@ public class TekoraPipe extends BaseEntityBlock {
     }
 
     private void changeState(Level level, BlockState state, BlockPos pos) {
-        int connection = state.getValueOrElse(CONNECTION, 0);
         BlockEntity entity = level.getBlockEntity(pos);
 
         // boolean structure
         // [isEast, isWest, isAbove, isBelow, isNorth, isSouth]
         if (entity instanceof TekoraPipeEntity pipe) {
+            BlockState newState = state;
+
             BlockState belowState = level.getBlockState(pos.below());
-            if (belowState.is(this) && belowState.hasProperty(CONNECTION) && level.getBlockEntity(pos.below()) instanceof TekoraPipeEntity testPipe) {
-                connection = connection | 0b001000;
+            if (belowState.is(this) && belowState.hasProperty(UP_FLOW) && level.getBlockEntity(pos.below()) instanceof TekoraPipeEntity testPipe) {
+                newState = newState.setValue(DOWN_FLOW, 3);
                 testPipe.addNeighbor(Direction.UP, pipe);
                 pipe.addNeighbor(Direction.DOWN, testPipe);
             } else {
-                connection = connection & 0b110111;
+                newState = newState.setValue(DOWN_FLOW, 0);
                 pipe.removeNeighbor(Direction.DOWN);
             }
 
             BlockState aboveState = level.getBlockState(pos.above());
-            if (aboveState.is(this) && aboveState.hasProperty(CONNECTION) && level.getBlockEntity(pos.above()) instanceof TekoraPipeEntity testPipe) {
-                connection = connection | 0b000100;
+            if (aboveState.is(this) && aboveState.hasProperty(DOWN_FLOW) && level.getBlockEntity(pos.above()) instanceof TekoraPipeEntity testPipe) {
+                newState = newState.setValue(UP_FLOW, 3);
                 testPipe.addNeighbor(Direction.DOWN, pipe);
                 pipe.addNeighbor(Direction.UP, testPipe);
             } else {
-                connection = connection & 0b111011;
+                newState = newState.setValue(UP_FLOW, 0);
                 pipe.removeNeighbor(Direction.UP);
             }
 
             BlockState northState = level.getBlockState(pos.north());
-            if (northState.is(this) && northState.hasProperty(CONNECTION) && level.getBlockEntity(pos.north()) instanceof TekoraPipeEntity testPipe) {
-                connection = connection | 0b000010;
+            if (northState.is(this) && northState.hasProperty(SOUTH_FLOW) && level.getBlockEntity(pos.north()) instanceof TekoraPipeEntity testPipe) {
+                newState = newState.setValue(NORTH_FLOW, 3);
                 testPipe.addNeighbor(Direction.SOUTH, pipe);
                 pipe.addNeighbor(Direction.NORTH, testPipe);
             } else {
-                connection = connection & 0b111101;
+                newState = newState.setValue(NORTH_FLOW, 0);
                 pipe.removeNeighbor(Direction.NORTH);
             }
 
             BlockState southState = level.getBlockState(pos.south());
-            if (southState.is(this) && southState.hasProperty(CONNECTION) && level.getBlockEntity(pos.south()) instanceof TekoraPipeEntity testPipe) {
-                connection = connection | 0b000001;
+            if (southState.is(this) && southState.hasProperty(NORTH_FLOW) && level.getBlockEntity(pos.south()) instanceof TekoraPipeEntity testPipe) {
+                newState = newState.setValue(SOUTH_FLOW, 3);
                 testPipe.addNeighbor(Direction.NORTH, pipe);
                 pipe.addNeighbor(Direction.SOUTH, testPipe);
             } else {
-                connection = connection & 0b111110;
+                newState = newState.setValue(SOUTH_FLOW, 0);
                 pipe.removeNeighbor(Direction.SOUTH);
             }
 
             BlockState eastState = level.getBlockState(pos.east());
-            if (eastState.is(this) && eastState.hasProperty(CONNECTION) && level.getBlockEntity(pos.east()) instanceof TekoraPipeEntity testPipe) {
-                connection = connection | 0b100000;
+            if (eastState.is(this) && eastState.hasProperty(WEST_FLOW) && level.getBlockEntity(pos.east()) instanceof TekoraPipeEntity testPipe) {
+                newState = newState.setValue(EAST_FLOW, 3);
                 testPipe.addNeighbor(Direction.WEST, pipe);
                 pipe.addNeighbor(Direction.EAST, testPipe);
             } else {
-                connection = connection & 0b011111;
+                newState = newState.setValue(EAST_FLOW, 0);
                 pipe.removeNeighbor(Direction.EAST);
             }
 
             BlockState westState = level.getBlockState(pos.west());
-            if (westState.is(this) && westState.hasProperty(CONNECTION) && level.getBlockEntity(pos.west()) instanceof TekoraPipeEntity testPipe) {
-                connection = connection | 0b010000;
+            if (westState.is(this) && westState.hasProperty(EAST_FLOW) && level.getBlockEntity(pos.west()) instanceof TekoraPipeEntity testPipe) {
+                newState = newState.setValue(WEST_FLOW, 3);
                 testPipe.addNeighbor(Direction.EAST, pipe);
                 pipe.addNeighbor(Direction.WEST, testPipe);
             } else {
-                connection = connection & 0b101111;
+                newState = newState.setValue(WEST_FLOW, 0);
                 pipe.removeNeighbor(Direction.WEST);
             }
-            BlockState newState = state.setValue(CONNECTION, connection);
             level.setBlock(pos, newState, 3);
         }
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(CONNECTION, 0).setValue(DISREPAIR, 0);
+        return defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
+                .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
+                .setValue(UP_FLOW, 0).setValue(DOWN_FLOW, 0)
+                .setValue(DISREPAIR, 0);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (state.hasProperty(CONNECTION)) {
-            return SHAPES[state.getValue(CONNECTION)];
+        int connection = 0;
+        if (state.hasProperty(EAST_FLOW) && state.getValue(EAST_FLOW) > 0) {
+            connection |= 0b100000;
         }
-        return CENTER;
+        if (state.hasProperty(WEST_FLOW) && state.getValue(WEST_FLOW) > 0) {
+            connection |= 0b010000;
+        }
+        if (state.hasProperty(UP_FLOW) && state.getValue(UP_FLOW) > 0) {
+            connection |= 0b001000;
+        }
+        if (state.hasProperty(DOWN_FLOW) && state.getValue(DOWN_FLOW) > 0) {
+            connection |= 0b000100;
+        }
+        if (state.hasProperty(NORTH_FLOW) && state.getValue(NORTH_FLOW) > 0) {
+            connection |= 0b000010;
+        }
+        if (state.hasProperty(SOUTH_FLOW) && state.getValue(SOUTH_FLOW) > 0) {
+            connection |= 0b000001;
+        }
+        return SHAPES[connection];
     }
 
     @Override

@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities.transporter.fluid;
+package net.osdilites.tekora.block.entities.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +20,7 @@ import net.osdilites.tekora.data.TekoraComponents;
 import net.osdilites.tekora.fluid.ChemicalFluidType;
 import net.osdilites.tekora.util.UtilFunctions;
 
-public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
+public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive, IFluidContainer {
     public static final float PIPE_DURABILITY = 500.0f;
     private float durability;
     private final float chemResistance;
@@ -49,7 +49,7 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
 
     // boolean structure
     // [isEast, isWest, isAbove, isBelow, isNorth, isSouth]
-    private final TekoraPipeEntity[] neighbors = new TekoraPipeEntity[6];
+    private final BlockEntity[] neighbors = new BlockEntity[6];
 
     private float temp;
     public TekoraPipeEntity(BlockPos worldPosition, BlockState blockState, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity) {
@@ -85,9 +85,10 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
             } else {
                 blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 0);
             }
-            for (TekoraPipeEntity entity : neighbors) {
-                if (entity != null) {
-                    int transferred = entity.transferFluid(resource);
+            for (BlockEntity entity : neighbors) {
+                // todo, make entity work with potentially modded pipes.
+                if (entity instanceof IFluidContainer container) {
+                    int transferred = container.transferFluid(resource);
                     if (transferred > 0) {
                         tank.set(0, resource, tank.getAmountAsInt(0) - transferred);
                     }
@@ -98,7 +99,7 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
         }
     }
 
-    private int transferFluid(FluidResource resource) {
+    public int transferFluid(FluidResource resource) {
         int amt = tank.getAmountAsInt(0);
         if (amt < TANK_CAPACITY) {
             try {
@@ -106,14 +107,14 @@ public class TekoraPipeEntity extends BlockEntity implements IHeatSensitive {
                 int added = 4000 / resource.getFluidType().getViscosity();
                 tank.set(0, resource, amt + added);
                 return added;
-            } catch (IllegalArgumentException _) {
+            } catch (Exception _) {
                 return 0;
             }
         }
         return 0;
     }
 
-    public void addNeighbor(Direction dir, TekoraPipeEntity entity) {
+    public void addNeighbor(Direction dir, BlockEntity entity) {
         switch (dir) {
             case SOUTH -> neighbors[0] = entity;
             case NORTH -> neighbors[1] = entity;

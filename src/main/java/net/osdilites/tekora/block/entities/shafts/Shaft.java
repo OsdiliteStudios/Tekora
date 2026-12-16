@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities.transporter.rotational;
+package net.osdilites.tekora.block.entities.shafts;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;

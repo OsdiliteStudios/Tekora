@@ -5,28 +5,26 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.basic.TekoraExperienceBlock;
-import net.osdilites.tekora.block.entities.Basin;
-import net.osdilites.tekora.block.entities.Depot;
+import net.osdilites.tekora.block.entities.crafters.Basin;
+import net.osdilites.tekora.block.entities.crafters.Depot;
 import net.osdilites.tekora.block.entities.mechanical.*;
 import net.osdilites.tekora.block.entities.thermal.StoveFurnace;
 import net.osdilites.tekora.block.entities.thermal.KilnFurnace;
-import net.osdilites.tekora.block.entities.transporter.fluid.TekoraDrain;
-import net.osdilites.tekora.block.entities.transporter.fluid.TekoraDrainEntity;
-import net.osdilites.tekora.block.entities.transporter.fluid.TekoraPipe;
-import net.osdilites.tekora.block.entities.transporter.fluid.TekoraPipeEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.*;
+import net.osdilites.tekora.block.entities.fluid.TekoraDrain;
+import net.osdilites.tekora.block.entities.fluid.TekoraDrainEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraPipe;
+import net.osdilites.tekora.block.entities.fluid.TekoraPipeEntity;
+import net.osdilites.tekora.block.entities.shafts.*;
 import net.osdilites.tekora.block.fluids.ChemicalLiquidBlock;
 import net.osdilites.tekora.fluid.TekoraFluids;
 import net.osdilites.tekora.item.TekoraItems;
 import net.osdilites.tekora.block.basic.TekoraBaseBlock;
 
-import java.util.*;
 import java.util.function.Supplier;
 
 public class TekoraBlocks {

@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities.transporter.fluid;
+package net.osdilites.tekora.block.entities.fluid;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -21,7 +21,6 @@ public class TekoraDrain extends BaseEntityBlock {
     protected static final IntegerProperty WEST_FLOW = TekoraBlockStateProperties.WEST_FLOW;
     protected static final IntegerProperty NORTH_FLOW = TekoraBlockStateProperties.NORTH_FLOW;
     protected static final IntegerProperty SOUTH_FLOW = TekoraBlockStateProperties.SOUTH_FLOW;
-    protected static final IntegerProperty UP_FLOW = TekoraBlockStateProperties.UP_FLOW;
     protected static final IntegerProperty DOWN_FLOW = TekoraBlockStateProperties.DOWN_FLOW;
     protected static final IntegerProperty DISREPAIR = TekoraBlockStateProperties.DISREPAIR;
 
@@ -45,8 +44,7 @@ public class TekoraDrain extends BaseEntityBlock {
                 .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))));
         registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
                 .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
-                .setValue(UP_FLOW, 0).setValue(DOWN_FLOW, 0)
-                .setValue(DISREPAIR, 0));
+                .setValue(DOWN_FLOW, 0).setValue(DISREPAIR, 0));
         this.chemResistance = chemResistance;
         this.maxTemp = maxTemp;
         this.heatCapacity = heatCapacity;
@@ -65,7 +63,6 @@ public class TekoraDrain extends BaseEntityBlock {
         builder.add(WEST_FLOW);
         builder.add(NORTH_FLOW);
         builder.add(SOUTH_FLOW);
-        builder.add(UP_FLOW);
         builder.add(DOWN_FLOW);
         builder.add(DISREPAIR);
     }

@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities;
+package net.osdilites.tekora.block.entities.crafters;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -23,6 +23,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.osdilites.tekora.Tekora;
+import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 import org.jetbrains.annotations.Nullable;
 
 public class Basin extends AbstractModularCrafter {

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.osdilites.tekora.block.entities.BasinEntity;
+import net.osdilites.tekora.block.entities.crafters.BasinEntity;
 import net.osdilites.tekora.renderers.states.BasinRenderState;
 import org.jspecify.annotations.Nullable;
 

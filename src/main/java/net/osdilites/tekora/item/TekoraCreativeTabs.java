@@ -28,6 +28,8 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraBlocks.STOVE_FURNACE.get().asItem());
                         out.accept(TekoraBlocks.KILN_FURNACE.get().asItem());
                         out.accept(TekoraBlocks.COPPER_PIPE.get().asItem());
+                        out.accept(TekoraBlocks.STEEL_PIPE.get().asItem());
+                        out.accept(TekoraBlocks.TEFLON_PIPE.get().asItem());
 
                         out.accept(TekoraBlocks.STEEL_BLOCK.get().asItem());
                         out.accept(TekoraBlocks.FIRE_BRICKS.get().asItem());

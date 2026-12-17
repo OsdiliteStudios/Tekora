@@ -1,6 +1,7 @@
-package net.osdilites.tekora.block.entities;
+package net.osdilites.tekora.block.entities.crafters;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.osdilites.tekora.block.TekoraBlocks;
+import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
 import net.osdilites.tekora.recipes.TekoraMechanicalRecipe;
 import net.osdilites.tekora.util.UtilFunctions;
@@ -150,8 +152,8 @@ public abstract class AbstractModularCraftEntity extends BlockEntity implements 
     }
 
     @Override
-    public float getContactArea() {
-        return 0.6f;
+    public float getContactArea(Direction dir) {
+        return dir.getAxis().equals(Direction.Axis.Y) ? 1.0f : 0.6f;
     }
 
     @Override

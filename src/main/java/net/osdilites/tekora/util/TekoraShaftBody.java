@@ -10,8 +10,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.AbstractShaftConnectableEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.GearType;
+import net.osdilites.tekora.block.entities.shafts.AbstractShaftConnectableEntity;
+import net.osdilites.tekora.block.entities.shafts.GearType;
 
 import java.util.ArrayList;
 import java.util.LinkedList;

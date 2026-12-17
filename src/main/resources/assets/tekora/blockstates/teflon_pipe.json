@@ -1,0 +1,87 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "tekora:block/teflon_pipe_core"
+      }
+    },
+
+    {
+      "when": { "east_flow": "1" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_in", "y": 90 }
+    },
+    {
+      "when": { "east_flow": "2" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_out", "y": 90 }
+    },
+    {
+      "when": { "east_flow": "3" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm", "y": 90 }
+    },
+
+    {
+      "when": { "west_flow": "1" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_in", "y": 270 }
+    },
+    {
+      "when": { "west_flow": "2" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_out", "y": 270 }
+    },
+    {
+      "when": { "west_flow": "3" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm", "y": 270 }
+    },
+
+    {
+      "when": { "up_flow": "1" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_in", "x": 90 }
+    },
+    {
+      "when": { "up_flow": "2" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_out", "x": 90 }
+    },
+    {
+      "when": { "up_flow": "3" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm", "x": 90 }
+    },
+
+    {
+      "when": { "down_flow": "1" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_in", "x": 270 }
+    },
+    {
+      "when": { "down_flow": "2" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_out", "x": 270 }
+    },
+    {
+      "when": { "down_flow": "3" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm", "x": 270 }
+    },
+
+    {
+      "when": { "north_flow": "1" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_in" }
+    },
+    {
+      "when": { "north_flow": "2" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_out" }
+    },
+    {
+      "when": { "north_flow": "3" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm" }
+    },
+
+    {
+      "when": { "south_flow": "1" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_in", "y": 180 }
+    },
+    {
+      "when": { "south_flow": "2" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm_out", "y": 180 }
+    },
+    {
+      "when": { "south_flow": "3" },
+      "apply": { "model": "tekora:block/teflon_pipe_arm", "y": 180 }
+    }
+  ]
+}

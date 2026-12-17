@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities.transporter.cable;
+package net.osdilites.tekora.block.entities.wires;
 
 import net.minecraft.world.level.block.BaseEntityBlock;
 

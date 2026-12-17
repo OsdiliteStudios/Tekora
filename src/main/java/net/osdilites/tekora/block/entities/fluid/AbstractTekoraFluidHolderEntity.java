@@ -1,0 +1,210 @@
+package net.osdilites.tekora.block.entities.fluid;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.osdilites.tekora.block.TekoraBlockStateProperties;
+import net.osdilites.tekora.block.entities.IHeatSensitive;
+import net.osdilites.tekora.fluid.ChemicalFluidType;
+import net.osdilites.tekora.util.UtilFunctions;
+
+public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implements IHeatSensitive {
+    RandomSource random = RandomSource.create();
+    protected float durability;
+    protected final float maxDurability;
+    protected final float chemResistance;
+    protected final boolean isPlastic;
+    protected final float maxTemp;
+    protected final float heatCapacity;
+    protected final float conductivity;
+
+    protected float temperature;
+
+    protected final int capacity;
+    protected final FluidStacksResourceHandler tank;
+
+    public AbstractTekoraFluidHolderEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity, int capacity) {
+        super(type, worldPosition, blockState);
+        this.chemResistance = chemResistance;
+        this.isPlastic = isPlastic;
+        this.maxTemp = (float) UtilFunctions.fromMcTempToKelvins(maxTemp);
+        this.heatCapacity = heatCapacity;
+        this.conductivity = conductivity;
+        this.maxDurability = capacity;
+        this.tank = new FluidStacksResourceHandler(1, capacity) {
+            @Override
+            protected void onContentsChanged(int index, FluidStack previousContents) {
+                setChanged();
+                Level lvl = getLevel();
+                if (lvl != null && !lvl.isClientSide()) {
+                    lvl.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+                }
+            }
+
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return true;
+            }
+            // todo, for this value allow fluids to "mix", the "mixing" process may trigger a chemical reaction so keep that in mind on every tick.
+        };
+        this.capacity = capacity;
+    }
+
+    @Override
+    public float getHeatCapacity() {
+        return heatCapacity;
+    }
+
+    @Override
+    public float getConductivity() {
+        return conductivity;
+    }
+
+    @Override
+    public float getTemperature() {
+        return temperature;
+    }
+
+    public void tick(Level level, BlockPos pos, BlockState blockState) {
+        if (!level.isClientSide()) {
+            FluidResource resource = tank.getResource(0);
+            float degradationRate = resource.isEmpty() ? 0 : (resource.getFluidType() instanceof ChemicalFluidType type ? (float)(isPlastic ? type.getPolymerDegradationRate() : type.getMetalDegradationRate()) : 0.00001f); // todo, make a fluid container and use the values in that
+            float diff = (float)(UtilFunctions.getBiomeTemperature(level, pos)) - maxTemp; // todo, we'll also use fluid temperature
+            float tempInduced = diff > 0 ? (1 + diff + 4 * diff * diff) : 1;
+            durability -= degradationRate * tempInduced * 0.05f / chemResistance;
+            temperature = resource.getFluidType().getTemperature(); // todo, make this into like a map so we can store temperature alongside a fluid
+            // todo, make boiling points and melting points transform a fluid
+
+            int prev = blockState.getValue(TekoraBlockStateProperties.DISREPAIR);
+            boolean playSound;
+            if (durability <= (maxDurability / 4)) {
+                blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 3);
+                playSound = prev != 3;
+            } else if (durability <= (maxDurability / 2)) {
+                blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 2);
+                playSound = prev != 2;
+            } else if (durability <= (3 * maxDurability / 4)) {
+                blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 1);
+                playSound = prev != 1;
+            } else {
+                blockState.setValue(TekoraBlockStateProperties.DISREPAIR, 0);
+                playSound = prev != 0;
+            }
+            if (playSound) {
+                level.playLocalSound(pos, isPlastic ? SoundEvents.WOOL_BREAK : SoundEvents.COPPER_BREAK, SoundSource.BLOCKS, 1, 1, false);
+            }
+            for (Direction dir : Direction.values()) {
+                boolean skip = switch (dir) {
+                    case UP -> !blockState.hasProperty(TekoraBlockStateProperties.UP_FLOW) || blockState.getValue(TekoraBlockStateProperties.UP_FLOW) == 0;
+                    case DOWN -> !blockState.hasProperty(TekoraBlockStateProperties.DOWN_FLOW) || blockState.getValue(TekoraBlockStateProperties.DOWN_FLOW) == 0;
+                    case NORTH -> !blockState.hasProperty(TekoraBlockStateProperties.NORTH_FLOW) || blockState.getValue(TekoraBlockStateProperties.NORTH_FLOW) == 0;
+                    case SOUTH -> !blockState.hasProperty(TekoraBlockStateProperties.SOUTH_FLOW) || blockState.getValue(TekoraBlockStateProperties.SOUTH_FLOW) == 0;
+                    case EAST -> !blockState.hasProperty(TekoraBlockStateProperties.EAST_FLOW) || blockState.getValue(TekoraBlockStateProperties.EAST_FLOW) == 0;
+                    case WEST -> !blockState.hasProperty(TekoraBlockStateProperties.WEST_FLOW) || blockState.getValue(TekoraBlockStateProperties.WEST_FLOW) == 0;
+                };
+                if (skip) continue;
+
+                int value = switch (dir) {
+                    case UP -> blockState.getValue(TekoraBlockStateProperties.UP_FLOW);
+                    case DOWN -> blockState.getValue(TekoraBlockStateProperties.DOWN_FLOW);
+                    case NORTH -> blockState.getValue(TekoraBlockStateProperties.NORTH_FLOW);
+                    case SOUTH -> blockState.getValue(TekoraBlockStateProperties.SOUTH_FLOW);
+                    case EAST -> blockState.getValue(TekoraBlockStateProperties.EAST_FLOW);
+                    case WEST -> blockState.getValue(TekoraBlockStateProperties.WEST_FLOW);
+                };
+                // 1 means in, 2 means out, 3 means depends on physics
+
+                BlockPos newPos = new BlockPos(pos.getX() + dir.getStepX(), pos.getY() + dir.getStepY(), pos.getZ() + dir.getStepZ());
+                ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, newPos, dir);
+                if (handler != null) {
+                    BlockState partnerState = level.getBlockState(newPos);
+                    int recipValue = switch (dir) {
+                        case UP -> partnerState.getValue(TekoraBlockStateProperties.DOWN_FLOW);
+                        case DOWN -> partnerState.getValue(TekoraBlockStateProperties.UP_FLOW);
+                        case NORTH -> partnerState.getValue(TekoraBlockStateProperties.SOUTH_FLOW);
+                        case SOUTH -> partnerState.getValue(TekoraBlockStateProperties.NORTH_FLOW);
+                        case EAST -> partnerState.getValue(TekoraBlockStateProperties.WEST_FLOW);
+                        case WEST -> partnerState.getValue(TekoraBlockStateProperties.EAST_FLOW);
+                    };
+                    // 1 means in, 2 means out, 3 means depends on physics
+                    if (recipValue == value && value != 3) continue;
+
+                    int amt = tank.getAmountAsInt(0);
+                    if (amt < this.capacity) {
+                        try {
+                            // if it's 3, we need to factor gravity assuming something is y
+                            boolean applyGravity = dir.getAxis() == Direction.Axis.Y;
+                            if (value == 3 && recipValue == 3) {
+
+                            } else {
+                                // todo, come up with a better equation for this
+                                float exactAmt = (float)this.capacity / resource.getFluidType().getTemperature();
+                                int added = (int)(exactAmt) + (random.nextFloat() <= exactAmt ? 1 : 0);
+                                if (value == 1) {
+                                    tank.set(0, resource, amt + added);
+                                } else if (value == 2) {
+                                    //
+                                }
+                            }
+
+                            // concept:
+                            // if value is 1 and recipValue is 2 or 3 -> This block gets fluid added on to it, and removed from the neighbor
+                            // if value is 2 and recipValue is 1 or 3 -> This block gets fluid removed from it, and added to the neighbor
+                            // if value is 3 and recipValue is 3 -> Whichever has less fluid in proportion to capacity gets fluid added to it,
+                            //                                      unless it's affected by gravity where the gravitational pull may pull things down.
+                        } catch (Exception _) {
+                        }
+                    }
+                }
+            }
+            setChanged();
+            level.setBlockAndUpdate(pos, blockState);
+        }
+    }
+
+    public boolean applyWrench(Direction dir) {
+        if (level != null) {
+            IntegerProperty property = switch (dir) {
+                case NORTH -> TekoraBlockStateProperties.NORTH_FLOW;
+                case SOUTH -> TekoraBlockStateProperties.SOUTH_FLOW;
+                case UP -> TekoraBlockStateProperties.UP_FLOW;
+                case DOWN -> TekoraBlockStateProperties.DOWN_FLOW;
+                case EAST -> TekoraBlockStateProperties.EAST_FLOW;
+                case WEST -> TekoraBlockStateProperties.WEST_FLOW;
+            };
+            BlockState state = getBlockState();
+            if (state.hasProperty(property)) {
+                state.setValue(property, (state.getValue(property) + 1) % 4);
+                level.sendBlockUpdated(getBlockPos(), state, state, 3);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild("modcraft.tank", tank);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.child("modcraft.tank").ifPresent(tank::deserialize);
+    }
+}

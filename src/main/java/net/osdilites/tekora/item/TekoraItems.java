@@ -21,13 +21,13 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.block.TekoraBlocks;
-import net.osdilites.tekora.block.entities.AbstractModularCraftEntity;
-import net.osdilites.tekora.block.entities.BasinEntity;
+import net.osdilites.tekora.block.entities.crafters.AbstractModularCraftEntity;
+import net.osdilites.tekora.block.entities.crafters.BasinEntity;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.AbstractShaftConnectableBlock;
-import net.osdilites.tekora.block.entities.transporter.rotational.GearType;
-import net.osdilites.tekora.block.entities.transporter.rotational.AbstractShaftConnectableEntity;
+import net.osdilites.tekora.block.entities.shafts.AbstractShaftConnectableBlock;
+import net.osdilites.tekora.block.entities.shafts.GearType;
+import net.osdilites.tekora.block.entities.shafts.AbstractShaftConnectableEntity;
 import net.osdilites.tekora.block.entities.thermal.AbstractThermalMachine;
 import net.minecraft.world.item.*;
 import net.osdilites.tekora.Tekora;
@@ -163,6 +163,25 @@ public class TekoraItems {
           String msg = state.getBlock() + "\n";
           if (ent instanceof IHeatSensitive sensitive) {
             msg += "Object temperature is " + sensitive.getTemperature() + " K\n";
+          }
+
+          if (state.hasProperty(TekoraBlockStateProperties.NORTH_FLOW)) {
+            msg += "North: " + state.getValue(TekoraBlockStateProperties.NORTH_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.SOUTH_FLOW)) {
+            msg += "South: " + state.getValue(TekoraBlockStateProperties.SOUTH_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.EAST_FLOW)) {
+            msg += "East: " +  state.getValue(TekoraBlockStateProperties.EAST_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.WEST_FLOW)) {
+            msg += "West: " +  state.getValue(TekoraBlockStateProperties.WEST_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.UP_FLOW)) {
+            msg += "Up: " +  state.getValue(TekoraBlockStateProperties.UP_FLOW) + ", ";
+          }
+          if (state.hasProperty(TekoraBlockStateProperties.DOWN_FLOW)) {
+            msg += "Down: " +  state.getValue(TekoraBlockStateProperties.DOWN_FLOW) + ", ";
           }
 
           if (ent instanceof AbstractShaftConnectableEntity rotational) {

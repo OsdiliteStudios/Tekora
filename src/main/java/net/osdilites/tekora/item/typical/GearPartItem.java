@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
-import net.osdilites.tekora.block.entities.transporter.rotational.GearType;
-import net.osdilites.tekora.block.entities.transporter.rotational.Shaft;
+import net.osdilites.tekora.block.entities.shafts.GearType;
+import net.osdilites.tekora.block.entities.shafts.Shaft;
 
 public class GearPartItem extends TekoraItem {
     private final GearType gearType;

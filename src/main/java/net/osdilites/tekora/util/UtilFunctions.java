@@ -16,7 +16,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.osdilites.tekora.block.entities.transporter.rotational.GearType;
+import net.osdilites.tekora.block.entities.shafts.GearType;
 import net.osdilites.tekora.item.TekoraItems;
 import net.osdilites.tekora.item.typical.CompoundItem;
 

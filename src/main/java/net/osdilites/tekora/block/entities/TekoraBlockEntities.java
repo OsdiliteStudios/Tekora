@@ -6,11 +6,16 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlocks;
+import net.osdilites.tekora.block.entities.crafters.BasinEntity;
+import net.osdilites.tekora.block.entities.crafters.DepotEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraPumpEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraFluidTankEntity;
 import net.osdilites.tekora.block.entities.mechanical.*;
 import net.osdilites.tekora.block.entities.thermal.StoveFurnaceEntity;
-import net.osdilites.tekora.block.entities.transporter.fluid.TekoraPipeEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.HandCrankEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.ShaftEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraDrainEntity;
+import net.osdilites.tekora.block.entities.fluid.TekoraPipeEntity;
+import net.osdilites.tekora.block.entities.shafts.HandCrankEntity;
+import net.osdilites.tekora.block.entities.shafts.ShaftEntity;
 import net.osdilites.tekora.block.entities.thermal.KilnFurnaceEntity;
 
 import java.util.Set;
@@ -30,9 +35,9 @@ public class TekoraBlockEntities {
             BLOCK_ENTITIES.register("shaft", () -> new BlockEntityType<>(ShaftEntity::new,
                     Set.of(TekoraBlocks.STEEL_SHAFT.get())));
 
-    public static final Supplier<BlockEntityType<ApplyerMechanicalEntity>> APPLYER =
-            BLOCK_ENTITIES.register("applyer", () -> new BlockEntityType<>(ApplyerMechanicalEntity::new,
-                    Set.of(TekoraBlocks.APPLYER.get())));
+    public static final Supplier<BlockEntityType<ApplierMechanicalEntity>> APPLIER =
+            BLOCK_ENTITIES.register("applier", () -> new BlockEntityType<>(ApplierMechanicalEntity::new,
+                    Set.of(TekoraBlocks.APPLIER.get())));
 
     public static final Supplier<BlockEntityType<MixerMechanicalEntity>> MIXER =
             BLOCK_ENTITIES.register("mixer", () -> new BlockEntityType<>(MixerMechanicalEntity::new,
@@ -69,6 +74,8 @@ public class TekoraBlockEntities {
 //    public static final Supplier<BlockEntityType<WaterwheelEntity.Wood>> WOODEN_WATERWHEEL =
 //            BLOCK_ENTITIES.register("wooden_waterwheel", () -> new BlockEntityType<>(WaterwheelEntity.Wood::new,
 //                    Set.of(TekoraBlocks.WOODEN_WATERWHEEL.get())));
+    
+    
 
 
 
@@ -82,7 +89,18 @@ public class TekoraBlockEntities {
 
     public static final Supplier<BlockEntityType<TekoraPipeEntity>> PIPE =
             BLOCK_ENTITIES.register("tekora_pipe", () -> new BlockEntityType<>(TekoraPipeEntity::new,
-                    Set.of(TekoraBlocks.COPPER_PIPE.get())));
+                    Set.of(TekoraBlocks.COPPER_PIPE.get(), TekoraBlocks.STEEL_PIPE.get(), TekoraBlocks.TEFLON_PIPE.get())));
+
+    public static final Supplier<BlockEntityType<TekoraDrainEntity>> DRAIN =
+            BLOCK_ENTITIES.register("tekora_drain", () -> new BlockEntityType<>(TekoraDrainEntity::new,
+                    Set.of()));
+
+    public static final Supplier<BlockEntityType<TekoraPumpEntity>> PUMP =
+            BLOCK_ENTITIES.register("tekora_pump", () -> new BlockEntityType<>(TekoraPumpEntity::new,
+                    Set.of()));
+    public static final Supplier<BlockEntityType<TekoraFluidTankEntity>> FLUID_TANK =
+            BLOCK_ENTITIES.register("tekora_fluid_tank", () -> new BlockEntityType<>(TekoraFluidTankEntity::new,
+                    Set.of()));
 
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);

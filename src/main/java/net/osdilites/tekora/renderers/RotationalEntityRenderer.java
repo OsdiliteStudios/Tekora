@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.osdilites.tekora.block.entities.transporter.rotational.AbstractShaftConnectableEntity;
+import net.osdilites.tekora.block.entities.shafts.AbstractShaftConnectableEntity;
 import net.osdilites.tekora.renderers.states.TekoraRotatingRenderState;
 import org.jspecify.annotations.Nullable;
 

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
-import net.osdilites.tekora.block.entities.transporter.rotational.AbstractShaftConnectableEntity;
+import net.osdilites.tekora.block.entities.shafts.AbstractShaftConnectableEntity;
 import net.osdilites.tekora.renderers.states.MechRenderState;
 import org.jspecify.annotations.Nullable;
 

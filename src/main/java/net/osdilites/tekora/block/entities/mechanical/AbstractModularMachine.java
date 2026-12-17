@@ -14,7 +14,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
-import net.osdilites.tekora.block.entities.transporter.rotational.GearType;
+import net.osdilites.tekora.block.entities.shafts.GearType;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractModularMachine extends BaseEntityBlock {

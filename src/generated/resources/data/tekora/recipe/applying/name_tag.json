@@ -1,0 +1,11 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 2.0,
+  "deployed": "minecraft:paper",
+  "ingredient": "#minecraft:metal_nuggets",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "id": "minecraft:name_tag"
+  }
+}

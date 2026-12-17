@@ -1,0 +1,12 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 4.0,
+  "deployed": "#minecraft:axes",
+  "ingredient": "#minecraft:planks",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "count": 4,
+    "id": "minecraft:stick"
+  }
+}

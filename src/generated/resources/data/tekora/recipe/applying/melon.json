@@ -1,0 +1,12 @@
+{
+  "type": "tekora:applying",
+  "cut_torque": 4.0,
+  "deployed": "#minecraft:axes",
+  "ingredient": "minecraft:melon",
+  "is_consumed": true,
+  "rated_velocity": 0.2,
+  "result": {
+    "count": 6,
+    "id": "minecraft:melon_slice"
+  }
+}

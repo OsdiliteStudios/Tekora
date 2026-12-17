@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import org.jspecify.annotations.Nullable;
@@ -75,38 +76,41 @@ public abstract class AbstractTekoraFluidHolder extends BaseEntityBlock {
     }
 
     @Override
-    public void onNeighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
-        super.onNeighborChange(state, level, pos, neighbor);
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
         if (level instanceof Level world) changeState(world, state, pos);
     }
 
     protected void changeState(Level level, BlockState state, BlockPos pos) {
+        BlockState nState = state;
         if (state.hasProperty(DOWN_FLOW)) {
             BlockState belowState = level.getBlockState(pos.below());
-            state.setValue(DOWN_FLOW, belowState.hasProperty(UP_FLOW) ? 3 : 0);
+            nState = nState.setValue(DOWN_FLOW, belowState.hasProperty(UP_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(UP_FLOW)) {
             BlockState aboveState = level.getBlockState(pos.above());
-            state.setValue(UP_FLOW, aboveState.hasProperty(DOWN_FLOW) ? 3 : 0);
+            nState = nState.setValue(UP_FLOW, aboveState.hasProperty(DOWN_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(NORTH_FLOW)) {
             BlockState northState = level.getBlockState(pos.north());
-            state.setValue(NORTH_FLOW, northState.hasProperty(SOUTH_FLOW) ? 3 : 0);
+            nState = nState.setValue(NORTH_FLOW, northState.hasProperty(SOUTH_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(SOUTH_FLOW)) {
             BlockState southState = level.getBlockState(pos.south());
-            state.setValue(SOUTH_FLOW, southState.hasProperty(NORTH_FLOW) ? 3 : 0);
+            nState = nState.setValue(SOUTH_FLOW, southState.hasProperty(NORTH_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(EAST_FLOW)) {
             BlockState eastState = level.getBlockState(pos.east());
-            state.setValue(EAST_FLOW, eastState.hasProperty(WEST_FLOW) ? 3 : 0);
+            nState = nState.setValue(EAST_FLOW, eastState.hasProperty(WEST_FLOW) ? 3 : 0);
         }
         if (state.hasProperty(WEST_FLOW)) {
             BlockState westState = level.getBlockState(pos.west());
-            state.setValue(WEST_FLOW, westState.hasProperty(EAST_FLOW) ? 3 : 0);
+            nState = nState.setValue(WEST_FLOW, westState.hasProperty(EAST_FLOW) ? 3 : 0);
         }
-        //level.setBlock(pos, state, 3);
-        level.sendBlockUpdated(pos, state, state, 3);
+
+        if (!state.equals(nState)) {
+            level.setBlock(pos, nState, 3);
+        }
     }
 
     @Override

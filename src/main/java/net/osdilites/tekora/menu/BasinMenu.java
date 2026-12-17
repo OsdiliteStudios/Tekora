@@ -14,7 +14,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import net.osdilites.tekora.block.TekoraBlocks;
-import net.osdilites.tekora.block.entities.BasinEntity;
+import net.osdilites.tekora.block.entities.crafters.BasinEntity;
 import net.osdilites.tekora.util.UtilFunctions;
 
 public class BasinMenu extends TekoraItemMenu {

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
-import net.osdilites.tekora.block.entities.DepotEntity;
+import net.osdilites.tekora.block.entities.crafters.DepotEntity;
 import net.osdilites.tekora.renderers.states.DepotRenderState;
 import org.jspecify.annotations.Nullable;
 

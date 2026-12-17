@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import net.osdilites.tekora.block.TekoraBlocks;
-import net.osdilites.tekora.block.entities.DepotEntity;
+import net.osdilites.tekora.block.entities.crafters.DepotEntity;
 
 public class DepotMenu extends TekoraItemMenu {
     public final DepotEntity blockEntity;

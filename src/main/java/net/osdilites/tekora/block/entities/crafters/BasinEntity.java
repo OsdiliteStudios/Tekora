@@ -1,5 +1,5 @@
 
-package net.osdilites.tekora.block.entities;
+package net.osdilites.tekora.block.entities.crafters;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,8 +17,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -34,13 +32,11 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.Transaction.Lifecycle;
 import net.osdilites.tekora.block.TekoraBlocks;
+import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 import net.osdilites.tekora.block.entities.mechanical.AbstractDeployingMachineEntity;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
 import net.osdilites.tekora.data.SoluteKey;
-import net.osdilites.tekora.data.Solutes;
-import net.osdilites.tekora.data.TekoraComponents;
 import net.osdilites.tekora.fluid.ChemicalFluidType;
-import net.osdilites.tekora.item.TekoraItems;
 import net.osdilites.tekora.menu.BasinMenu;
 import net.osdilites.tekora.recipes.ReactionRecipe;
 import net.osdilites.tekora.recipes.TekoraMechanicalRecipe;
@@ -49,7 +45,6 @@ import net.osdilites.tekora.recipes.ReactionRecipe.OutputBound;
 import net.osdilites.tekora.recipes.ReactionRecipe.ReactionContext;
 import net.osdilites.tekora.recipes.ReactionRecipe.ReactionMap;
 import net.osdilites.tekora.recipes.ReactionRecipe.ReactionState;
-import net.osdilites.tekora.recipes.ingredient.Chemical;
 import net.osdilites.tekora.recipes.ingredient.ChemicalIngredient;
 import net.osdilites.tekora.recipes.inputs.ReactionRecipeInput;
 

@@ -19,8 +19,8 @@ import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.mechanical.AbstractDeployingMachineEntity;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachine;
-import net.osdilites.tekora.block.entities.transporter.rotational.GearType;
-import net.osdilites.tekora.block.entities.transporter.rotational.Shaft;
+import net.osdilites.tekora.block.entities.shafts.GearType;
+import net.osdilites.tekora.block.entities.shafts.Shaft;
 import net.osdilites.tekora.item.TekoraItems;
 
 public class WrenchItem extends Item {

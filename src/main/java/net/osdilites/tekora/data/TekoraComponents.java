@@ -23,10 +23,10 @@ public class TekoraComponents {
                     .networkSynchronized(ManuscriptComponent.STREAM_CODEC)
                     .build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PipeDurability>> PIPE_DURABILITY =
-            COMPONENTS.register("pipe_durability", () -> DataComponentType.<PipeDurability>builder()
-                    .persistent(PipeDurability.CODEC)
-                    .networkSynchronized(PipeDurability.STREAM_CODEC)
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<HolderDurability>> HOLDER_DURABILITY =
+            COMPONENTS.register("holder_durability", () -> DataComponentType.<HolderDurability>builder()
+                    .persistent(HolderDurability.CODEC)
+                    .networkSynchronized(HolderDurability.STREAM_CODEC)
                     .build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Solutes>> SOLUTES_LIST =

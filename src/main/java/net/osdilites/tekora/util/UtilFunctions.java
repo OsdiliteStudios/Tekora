@@ -19,6 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.osdilites.tekora.block.entities.shafts.GearType;
 import net.osdilites.tekora.item.TekoraItems;
 import net.osdilites.tekora.item.typical.CompoundItem;
+import net.osdilites.tekora.worlddata.dimension.TekoraDimensionDataLoader;
 
 public class UtilFunctions {
     public static double IDEAL_GAS_CONST = 8.31446261815324; // J/mol K
@@ -84,40 +85,27 @@ public class UtilFunctions {
         };
     }
 
-    public static double getPressure(Level level) { // bars (or hundred kPa)
+    public static float getPressure(Level level) { // bars (or hundred kPa)
         if (level != null && !level.isClientSide()) {
-            ResourceKey<Level> type = level.dimension();
-            if (type.equals(Level.OVERWORLD)) {
-                return 1.013;
-            } else if (type.equals(Level.NETHER)) {
-                return 2.0;
-            } else if (type.equals(Level.END)) {
-                return 0.5;
-            } else {
-                // todo, use dimension jsons to find value.
-            }
-
+            return TekoraDimensionDataLoader.get(level).pressure();
         }
-        return 1.013;
+        return 1.013f;
     }
 
     public static float getHeatTransferCoeff(Level level) { // W^2/m K
         if (level != null && !level.isClientSide()) {
-            ResourceKey<Level> type = level.dimension();
-            if (type.equals(Level.OVERWORLD)) {
-                return 0.01f;
-            } else if (type.equals(Level.NETHER)) {
-                return 0.025f;
-            } else if (type.equals(Level.END)) {
-                return 0.002f;
-            } else {
-                // todo, use dimension jsons to find value.
-            }
-
+            return TekoraDimensionDataLoader.get(level).heatTransfer();
         }
         return 0;
-
     }
+
+    public static float getGravity(Level level) {
+        if (level != null && !level.isClientSide()) {
+            return TekoraDimensionDataLoader.get(level).gravity();
+        }
+        return 9.80665f; // m/s^2
+    }
+
     @Deprecated
     public static double getAirHeatTransfer(Level level) {
         return getHeatTransferCoeff(level);

@@ -13,7 +13,6 @@ import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.osdilites.tekora.block.TekoraBlocks;
-import net.osdilites.tekora.block.basic.TekoraExperienceBlock;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachine;
 import net.osdilites.tekora.data.TekoraComponents;
 import net.osdilites.tekora.item.TekoraItems;
@@ -96,7 +95,7 @@ public class TekoraLootTableProvider extends BlockLootSubProvider {
         LootPool.Builder builder = LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0f))
                 .add(LootItem.lootTableItem(pipe.asItem()))
-                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(TekoraComponents.PIPE_DURABILITY.get()));
+                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(TekoraComponents.HOLDER_DURABILITY.get()));
         return LootTable.lootTable().withPool(builder);
     }
 }

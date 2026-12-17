@@ -9,6 +9,8 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 
 public record SoluteKey(String formula, int charge) {
+    public static final SoluteKey VACUUM = SoluteKey.of("X");
+
     public static final Codec<SoluteKey> CODEC = RecordCodecBuilder.create((
             instance) -> instance.group(
             Codec.STRING.fieldOf("formula").forGetter(SoluteKey::formula),
@@ -80,8 +82,30 @@ public record SoluteKey(String formula, int charge) {
 
     // covalently bonded solutes/solid salts
     public static SoluteKey AMMONIA = of("NH3");
+    public static SoluteKey CO2 = of("CO2");
+    public static SoluteKey H2S = of("H2S");
+    public static SoluteKey METHANE = of("CH4");
+    public static SoluteKey N2O = of("N2O");
+    public static SoluteKey SO2 = of("SO2");
+    public static SoluteKey SO3 = of("SO3");
     public static SoluteKey SULFURIC_ACID = of("H2SO4");
     public static SoluteKey WATER = of("H2O");
+
+    // diatomic molecules
+    public static SoluteKey BROMINE = of("Br2");
+    public static SoluteKey CHLORINE = of("Cl2");
+    public static SoluteKey FLUORINE = of("F2");
+    public static SoluteKey IODINE = of("I2");
+    public static SoluteKey HYDROGEN = of("H2");
+    public static SoluteKey NITROGEN = of("N2");
+    public static SoluteKey OXYGEN = of("O2");
+
+    // atoms
+    public static SoluteKey ARGON = of("Ar");
+    public static SoluteKey HELIUM = of("He");
+    public static SoluteKey KRYPTON = of("Kr");
+    public static SoluteKey NEON = of("Ne");
+    public static SoluteKey XENON = of("Xe");
 
     private static boolean isPolyatomic(@NonNull String formula) {
         return formula.length() > 2 || (formula.length() == 2 && ((formula.charAt(1) >= 'A' && formula.charAt(1) <= 'Z') || (formula.charAt(1) >= '2' && formula.charAt(1) <= '9')));

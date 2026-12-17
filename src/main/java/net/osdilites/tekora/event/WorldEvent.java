@@ -15,6 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.osdilites.tekora.Tekora;
@@ -23,6 +24,8 @@ import net.osdilites.tekora.data.Partners;
 import net.osdilites.tekora.data.TekoraComponents;
 import net.osdilites.tekora.datagen.modelcases.BiomeTemperature;
 import net.osdilites.tekora.item.BottleResourceHandler;
+import net.osdilites.tekora.worlddata.biome.TekoraBiomeDataLoader;
+import net.osdilites.tekora.worlddata.dimension.TekoraDimensionDataLoader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -118,4 +121,9 @@ public class WorldEvent {
 //            }
 //        }
 //    }
+    @SubscribeEvent
+    public static void addReloadListeners(AddServerReloadListenersEvent event) {
+        event.addRetainedListener(TekoraDimensionDataLoader.LISTENER_KEY, TekoraDimensionDataLoader.INSTANCE);
+        event.addRetainedListener(TekoraBiomeDataLoader.LISTENER_KEY, TekoraBiomeDataLoader.INSTANCE);
+    }
 }

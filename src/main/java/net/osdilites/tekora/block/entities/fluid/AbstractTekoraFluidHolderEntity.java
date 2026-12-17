@@ -154,9 +154,9 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                                 // todo, come up with a better equation for this
                                 float exactAmt = (float)this.capacity / resource.getFluidType().getTemperature();
                                 int added = (int)(exactAmt) + (random.nextFloat() <= exactAmt ? 1 : 0);
-                                if (value == 1) {
+                                if (value == 1) { // going in to the tank
                                     tank.set(0, resource, amt + added);
-                                } else if (value == 2) {
+                                } else if (value == 2) { // going out of the tank
                                     //
                                 }
                             }

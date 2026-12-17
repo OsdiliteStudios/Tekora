@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
-import net.osdilites.tekora.data.PipeDurability;
+import net.osdilites.tekora.data.HolderDurability;
 import net.osdilites.tekora.data.TekoraComponents;
 
 public class TekoraPipeEntity extends AbstractTekoraFluidHolderEntity implements IHeatSensitive {
@@ -43,13 +43,13 @@ public class TekoraPipeEntity extends AbstractTekoraFluidHolderEntity implements
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        components.set(TekoraComponents.PIPE_DURABILITY.get(), new PipeDurability((int)durability));
+        components.set(TekoraComponents.HOLDER_DURABILITY.get(), new HolderDurability((int)durability));
     }
 
     @Override
     protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        this.durability = components.has(TekoraComponents.PIPE_DURABILITY) ? components.get(TekoraComponents.PIPE_DURABILITY).durability() : PIPE_DURABILITY;
+        this.durability = components.has(TekoraComponents.HOLDER_DURABILITY) ? components.get(TekoraComponents.HOLDER_DURABILITY).durability() : PIPE_DURABILITY;
     }
 
     @Override

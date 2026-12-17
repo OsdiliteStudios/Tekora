@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities.transporter.rotational;
+package net.osdilites.tekora.block.entities.shafts;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

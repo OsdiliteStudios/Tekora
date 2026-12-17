@@ -102,7 +102,7 @@
   "tekora.tooltip.temperature.toohot": "hotter than ",
   "tekora.tooltip.temperature.toocold": "colder than ",
   "tekora.tooltip.temperature.unreliable": "Temperature of block clicked cannot be read.",
-  "tekora.tooltip.data.chemical": "%s - %s mol/L",
+  "tekora.tooltip.data.chemical": "%s : %s mol/L",
   "tekora.tooltip.liquid.amount.with.capacity": "%s / %s L",
   "tekora.tooltip.liquid.amount": "%s L",
   "tekora.tooltip.liquid.content": "Solutes: ",

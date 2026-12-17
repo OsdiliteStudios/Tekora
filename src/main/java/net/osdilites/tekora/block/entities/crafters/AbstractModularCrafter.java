@@ -1,4 +1,4 @@
-package net.osdilites.tekora.block.entities;
+package net.osdilites.tekora.block.entities.crafters;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;

@@ -1,7 +1,11 @@
 package net.osdilites.tekora.util;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.alchemy.Potions;
+
+import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
@@ -178,5 +182,13 @@ public class UtilFunctions {
             return potionContents.is(Potions.WATER);
         }
         return false;
+    }
+
+    /// Returns the resource key of a block item. Intended for data- and world- gen
+    public static ResourceKey<Item> getBlockAsItemKey(Block block) {
+        Optional<ResourceKey<Item>> resourceKey = BuiltInRegistries.ITEM.getResourceKey(block.asItem());
+        if (resourceKey.isEmpty()) 
+            throw new IllegalAccessError("Unable to get resource key for " + block.toString());
+        return BuiltInRegistries.ITEM.getResourceKey(block.asItem()).get();
     }
 }

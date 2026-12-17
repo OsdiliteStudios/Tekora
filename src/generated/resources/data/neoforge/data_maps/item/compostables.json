@@ -1,0 +1,10 @@
+{
+  "values": {
+    "tekora:rubber_leaves": {
+      "chance": 0.3
+    },
+    "tekora:rubber_sapling": {
+      "chance": 0.3
+    }
+  }
+}

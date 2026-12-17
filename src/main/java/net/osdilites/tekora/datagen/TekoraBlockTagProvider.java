@@ -60,5 +60,14 @@ public class TekoraBlockTagProvider extends BlockTagsProvider {
 
         tag(BlockTags.NEEDS_DIAMOND_TOOL)
                 .add(TekoraBlocks.getKey(TekoraBlocks.PLATINUM_ORE.get()));
+
+        tag(BlockTags.LEAVES)
+                .add(TekoraBlocks.getKey(TekoraBlocks.RUBBER_LEAVES.get()));
+        tag(BlockTags.JUNGLE_LOGS)
+                .add(TekoraBlocks.getKey(TekoraBlocks.RUBBER_LOG.get()));
+        tag(BlockTags.OVERWORLD_NATURAL_LOGS)
+                .add(TekoraBlocks.getKey(TekoraBlocks.RUBBER_LOG.get()));
+        tag(BlockTags.FLOWER_POTS)
+                .add(TekoraBlocks.getKey(TekoraBlocks.POTTED_RUBBER_SAPLING.get()));
     }
 }

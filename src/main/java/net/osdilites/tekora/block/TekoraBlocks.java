@@ -2,14 +2,18 @@ package net.osdilites.tekora.block;
 
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.basic.TekoraExperienceBlock;
+import net.osdilites.tekora.block.basic.TekoraSapLogBlock;
 import net.osdilites.tekora.block.entities.crafters.Basin;
 import net.osdilites.tekora.block.entities.crafters.Depot;
 import net.osdilites.tekora.block.entities.fluid.*;
@@ -20,9 +24,11 @@ import net.osdilites.tekora.block.entities.shafts.*;
 import net.osdilites.tekora.block.fluids.ChemicalLiquidBlock;
 import net.osdilites.tekora.fluid.TekoraFluids;
 import net.osdilites.tekora.item.TekoraItems;
+import net.osdilites.tekora.worldgen.TekoraTreeGrowers;
 import net.osdilites.tekora.block.basic.TekoraBaseBlock;
 
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 public class TekoraBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Tekora.MODID);
@@ -148,10 +154,43 @@ public class TekoraBlocks {
             "platinum_ore",
             () -> new TekoraExperienceBlock("platinum_ore", 4.0f, 3.0f)
     );
-        
+
+
+    public static final DeferredHolder<Block, Block> RUBBER_LOG = createBlock(
+        "rubber_log", 
+        () -> new TekoraSapLogBlock("rubber_log")
+    );
+    public static final DeferredHolder<Block, Block> RUBBER_LEAVES = createBlock(
+        "rubber_leaves", 
+        () -> new TintedParticleLeavesBlock(0.f, BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_LEAVES)
+                .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, "rubber_leaves")))
+        )
+    );
+    public static final DeferredHolder<Block, Block> RUBBER_SAPLING = createBlock(
+        "rubber_sapling", 
+        () -> new SaplingBlock(TekoraTreeGrowers.RUBBER, BlockBehaviour.Properties.ofFullCopy(Blocks.JUNGLE_SAPLING)
+                .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, "rubber_sapling")))
+        )
+    );
+    public static final DeferredHolder<Block, Block> POTTED_RUBBER_SAPLING = createBlock(
+        "potted_rubber_sapling", 
+        () -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, RUBBER_SAPLING, 
+                BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_JUNGLE_SAPLING)
+                .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, "potted_rubber_sapling")))
+        )
+    );
+
+
     private static <T extends Block> DeferredHolder<Block, T> createBlock(String name, Supplier<T> block) {
         DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
         TekoraItems.ITEMS.registerSimpleBlockItem(ret, Item.Properties::useBlockDescriptionPrefix);
+        return ret;
+    }
+
+    // For adding additional custom properties to a block.
+    private static <T extends Block> DeferredHolder<Block, T> createBlock(String name, Supplier<T> block, UnaryOperator<Item.Properties> op) {
+        DeferredHolder<Block, T> ret = BLOCKS.register(name, block);
+        TekoraItems.ITEMS.registerSimpleBlockItem(ret, properties -> op.apply(properties.useBlockDescriptionPrefix()));
         return ret;
     }
 

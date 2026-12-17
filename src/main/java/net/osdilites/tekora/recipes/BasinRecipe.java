@@ -22,6 +22,18 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 
+// note, create's basin has several slots dedicated to input and output for fluids,
+// while the current tekora basin has only 1 slot. if output fluids are to be supported,
+// then need to have multiple tank slots.
+
+// for now, recipes would simply involve shapeless item recipes
+// ideas:
+// putting a bucket of dyed water into the basin allows for any dyable item
+// to be dyed at a greater efficiency than if dye items were applied alone
+// using ink water allows for maps and books to be copied in bulk
+// glow ink sacs could be "printed" onto multiple item frames at once
+// note, for deployers, any inventory they hold is also fair game for taking items from
+
 public record BasinRecipe(List<FluidIngredient> fluids, List<Ingredient> items, FluidStackTemplate fluidOutput, ItemStackTemplate itemOutput, String machineType, double cutTorque, double ratedVelocity) implements TekoraMechanicalRecipe<BasinRecipeInput> {
     public static MapCodec<BasinRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             FluidIngredient.CODEC.listOf().fieldOf("fluids").forGetter(BasinRecipe::fluids),

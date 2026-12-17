@@ -2,10 +2,16 @@ package net.osdilites.tekora.datagen;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import net.osdilites.tekora.Tekora;
+import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.datagen.tags.TekoraTags;
 import net.osdilites.tekora.item.TekoraItems;
+import net.osdilites.tekora.util.UtilFunctions;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -36,5 +42,20 @@ public class TekoraItemTagProvider extends ItemTagsProvider {
                 .addTag(TekoraTags.Items.SALT)
                 .add(TekoraItems.getKey(TekoraItems.MAGNESIUM_CARBONATE.get()))
                 .add(TekoraItems.getKey(TekoraItems.AMMONIUM_PHOSPHATE.get()));
+        
+        tag(ItemTags.LOGS)
+            .add(getBlockAsItemKey(TekoraBlocks.RUBBER_LOG.get()));
+        tag(ItemTags.LOGS_THAT_BURN)
+            .add(getBlockAsItemKey(TekoraBlocks.RUBBER_LOG.get()));
+        tag(ItemTags.JUNGLE_LOGS)
+            .add(getBlockAsItemKey(TekoraBlocks.RUBBER_LOG.get()));
+        tag(ItemTags.SAPLINGS)
+            .add(getBlockAsItemKey(TekoraBlocks.RUBBER_SAPLING.get()));
+        tag(ItemTags.LEAVES)
+            .add(getBlockAsItemKey(TekoraBlocks.RUBBER_LEAVES.get()));
+    }
+
+    private static ResourceKey<Item> getBlockAsItemKey(Block block) {
+        return UtilFunctions.getBlockAsItemKey(block);
     }
 }

@@ -178,16 +178,38 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
 
     public boolean applyWrench(Direction dir) {
         if (level != null) {
-            IntegerProperty property = switch (dir) {
-                case NORTH -> TekoraBlockStateProperties.NORTH_FLOW;
-                case SOUTH -> TekoraBlockStateProperties.SOUTH_FLOW;
-                case UP -> TekoraBlockStateProperties.UP_FLOW;
-                case DOWN -> TekoraBlockStateProperties.DOWN_FLOW;
-                case EAST -> TekoraBlockStateProperties.EAST_FLOW;
-                case WEST -> TekoraBlockStateProperties.WEST_FLOW;
-            };
+            IntegerProperty property;
+            IntegerProperty recipProperty;
+            switch (dir) {
+                case SOUTH -> {
+                    property = TekoraBlockStateProperties.SOUTH_FLOW;
+                    recipProperty = TekoraBlockStateProperties.NORTH_FLOW;
+                }
+                case UP -> {
+                    property = TekoraBlockStateProperties.UP_FLOW;
+                    recipProperty = TekoraBlockStateProperties.DOWN_FLOW;
+                }
+                case DOWN -> {
+                    property = TekoraBlockStateProperties.DOWN_FLOW;
+                    recipProperty = TekoraBlockStateProperties.UP_FLOW;
+                }
+                case EAST -> {
+                    property = TekoraBlockStateProperties.EAST_FLOW;
+                    recipProperty = TekoraBlockStateProperties.WEST_FLOW;
+                }
+                case WEST -> {
+                    property = TekoraBlockStateProperties.WEST_FLOW;
+                    recipProperty = TekoraBlockStateProperties.EAST_FLOW;
+                }
+                default -> {
+                    property = TekoraBlockStateProperties.NORTH_FLOW;
+                    recipProperty = TekoraBlockStateProperties.SOUTH_FLOW;
+                }
+            }
             BlockState state = getBlockState();
-            if (state.hasProperty(property)) {
+            BlockPos newPos = getBlockPos().relative(dir);
+            BlockState neighbor = level.getBlockState(newPos);
+            if (state.hasProperty(property) && (neighbor.hasProperty(recipProperty) || level.getCapability(Capabilities.Fluid.BLOCK, newPos, dir.getOpposite()) != null)) {
                 state.setValue(property, (state.getValue(property) + 1) % 4);
                 level.sendBlockUpdated(getBlockPos(), state, state, 3);
                 return true;

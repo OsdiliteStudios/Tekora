@@ -16,4 +16,11 @@ public class TekoraDimensionHelpers {
         }
         return 1.013f;
     }
+
+    public static int getDayLength(Level level) {
+        if (level != null && !level.isClientSide()) {
+            return TekoraDimensionDataLoader.get(level).dayLength();
+        }
+        return 24000;
+    }
 }

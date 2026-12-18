@@ -1,7 +1,9 @@
 package net.osdilites.tekora.data;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,6 +35,12 @@ public class TekoraComponents {
             COMPONENTS.register("solutes", () -> DataComponentType.<Solutes>builder()
                     .persistent(Solutes.CODEC)
                     .networkSynchronized(Solutes.STREAM_CODEC)
+                    .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> TEMPERATURE =
+            COMPONENTS.register("temperature", () -> DataComponentType.<Float>builder()
+                    .persistent(Codec.FLOAT.orElse(300.0f))
+                    .networkSynchronized(ByteBufCodecs.FLOAT)
                     .build());
 
     public static void register(IEventBus eventBus) {

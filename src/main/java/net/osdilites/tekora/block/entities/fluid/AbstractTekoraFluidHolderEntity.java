@@ -22,12 +22,12 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.fluid.ChemicalFluidType;
+import net.osdilites.tekora.fluid.FluidHelpers;
 import net.osdilites.tekora.util.UtilFunctions;
 import net.osdilites.tekora.worlddata.biome.TekoraBiomeHelpers;
 import net.osdilites.tekora.worlddata.dimension.TekoraDimensionHelpers;
 
 public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implements IHeatSensitive {
-    RandomSource random = RandomSource.create();
     protected float durability;
     protected final float maxDurability;
     protected final float chemResistance;
@@ -89,10 +89,11 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
         if (!level.isClientSide()) {
             FluidResource resource = tank.getResource(0);
             float degradationRate = resource.isEmpty() ? 0 : (resource.getFluidType() instanceof ChemicalFluidType type ? (float)(isPlastic ? type.getPolymerDegradationRate() : type.getMetalDegradationRate()) : 0.00001f); // todo, make a fluid container and use the values in that
-            float diff = (float)(TekoraBiomeHelpers.getBiomeTemperature(level, pos)) - maxTemp; // todo, we'll also use fluid temperature
-            float tempInduced = diff > 0 ? (1 + diff + 4 * diff * diff) : 1;
+            float externalTemp = TekoraBiomeHelpers.getBiomeTemperature(level, pos);
+            float diff = externalTemp - maxTemp; // todo, we'll also use fluid temperature
+            float tempInduced = diff > 0 ? (1 + 4 * diff) * diff : 1;
             durability -= degradationRate * tempInduced * 0.05f / chemResistance;
-            temperature = resource.getFluidType().getTemperature(); // todo, make this into like a map so we can store temperature alongside a fluid
+            temperature = (float)UtilFunctions.fromMcTempToKelvins(externalTemp);
             // todo, make boiling points and melting points transform a fluid
 
             int prev = blockState.getValue(TekoraBlockStateProperties.DISREPAIR);
@@ -132,7 +133,6 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                     case EAST -> blockState.getValue(TekoraBlockStateProperties.EAST_FLOW);
                     case WEST -> blockState.getValue(TekoraBlockStateProperties.WEST_FLOW);
                 };
-                // 1 means in, 2 means out, 3 means depends on physics
 
                 BlockPos newPos = new BlockPos(pos.getX() + dir.getStepX(), pos.getY() + dir.getStepY(), pos.getZ() + dir.getStepZ());
                 ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, newPos, dir);
@@ -149,7 +149,10 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                     // 1 means in, 2 means out, 3 means depends on context
                     if (recipValue == value && value != 3) continue;
 
+                    // this segment of the code handles behavior on fluid interactions when a pipe interacts with another one.
+                    FluidResource byResource = handler.getResource(0);
                     int amt = tank.getAmountAsInt(0);
+                    int byAmt = handler.getAmountAsInt(0);
                     if (amt < this.capacity) {
                         try {
                             // todo, test the code
@@ -161,7 +164,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                             // if it's 3, we need to factor gravity assuming something is y
                             float g = TekoraDimensionHelpers.getGravity(level);
                             float currRatio = (float)amt / capacity;
-                            float recipRatio = (float)handler.getAmountAsInt(0) / handler.getCapacityAsInt(0, handler.getResource(0));
+                            float recipRatio = (float)byAmt / handler.getCapacityAsInt(0, byResource);
                             float gOffset = switch (dir) {
                                 case UP -> g;
                                 case DOWN -> -g;
@@ -169,6 +172,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                             };
                             float exactAmt = transferRate() * Math.max(0, recipRatio - currRatio + gOffset) / (1 + (resource.getFluidType().getViscosity() / 1000.0f));
 
+                            // the try statement below does the job of actually transferring fluids into the right containers
                             try (Transaction transaction = Transaction.openRoot()) {
                                 int flag = 0;
                                 if (value == 3 && recipValue == 3) {
@@ -194,11 +198,10 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                                 }
 
                                 if ((flag & 0b10) == 0b10) {
-                                    int change = (int)exactAmt + (random.nextFloat() <= (exactAmt % 1) ? 1 : 0);
+                                    int change = (int)exactAmt + (level.getRandom().nextFloat() <= (exactAmt % 1) ? 1 : 0);
                                     if ((flag & 0b01) == 0b01) {
                                         ResourceHandlerUtil.moveStacking(tank, handler, _ -> true, change, transaction);
                                     } else {
-
                                         ResourceHandlerUtil.moveStacking(handler, tank, _ -> true, change, transaction);
                                     }
                                 }
@@ -206,6 +209,30 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                             }
                         } catch (Exception _) {
                         }
+                    }
+
+                    // this segment of the code then does the work of heat transfer
+                    float c1 = (resource.getFluidType() instanceof ChemicalFluidType chemical ? (float)chemical.getSpecificHeat() : 4.18f) * amt;
+                    float c2 = (byResource.getFluidType() instanceof ChemicalFluidType chemical ? (float)chemical.getSpecificHeat() : 4.18f) * byAmt;
+                    float iniT1 = FluidHelpers.getTemperatureOrDefault(resource.toStack(amt));
+                    float iniT2 = FluidHelpers.getTemperatureOrDefault(byResource.toStack(byAmt));
+                    float k1 = resource.getFluidType() instanceof ChemicalFluidType chemical ? chemical.getConductivity() : 0.055f;
+                    float k2 = byResource.getFluidType() instanceof ChemicalFluidType chemical ? chemical.getConductivity() : 0.055f;
+                    float kEff = 2 * k1 * k2 / (k1 + k2);
+                    float q = kEff * getContactArea(dir) * (iniT2 - iniT1) * 0.05f;
+
+                    float change1 = q / (amt * c1);
+                    float change2 = q / (amt * c2);
+
+                    // todo, figure out how to update and save this type of data within a fluid resource
+                    if (iniT1 > iniT2) {
+                        // pseudocode:
+                        // assign the temperature compound tag of resource to iniT1 - change1
+                        // assign the temperature compound tag of byResource to iniT2 + change2
+                    } else {
+                        // pseudocode:
+                        // assign the temperature compound tag of resource to iniT1 + change1
+                        // assign the temperature compound tag of byResource to iniT2 - change2
                     }
                 }
             }

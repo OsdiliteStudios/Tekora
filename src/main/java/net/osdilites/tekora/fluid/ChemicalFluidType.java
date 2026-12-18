@@ -12,6 +12,7 @@ public class ChemicalFluidType extends FluidType {
 
     public static final int BOTTLE_VOLUME = 333; // mB
     public static final int CANISTER_VOLUME = 250; // mB
+    // todo, turn all doubles into floats
 
     private final double molarVolume; // mol/L or mol/L, only applies to liquids, for gases we use the ideal gas law
 
@@ -42,11 +43,15 @@ public class ChemicalFluidType extends FluidType {
     private final double antoineB;
     private final double antoineC;
 
+    // these properties allow Tekora gases and liquids to dynamically transfer heat with one another
+    private final float fluidConductivity;
+    private final float gasConductivity;
+
     // these variables determine how the fluid interacts with its containers and sometimes blocks surrounding it
     private final double metalDegradationRate;
     private final double polymerDegradationRate;
 
-    // these allows certain effects to be applied to certain mobs depending on context
+    // this variable allows certain effects to be applied to certain mobs depending on context
     private final List<MobEffectInstance> potentialEffects;
 
     public ChemicalFluidType(final Properties properties, final ChemicalProperties chemProperties) {
@@ -81,6 +86,9 @@ public class ChemicalFluidType extends FluidType {
         this.polymerDegradationRate = chemProperties.polymerDegradationRate;
 
         this.potentialEffects = chemProperties.potentialEffects;
+
+        this.fluidConductivity = chemProperties.fluidConductivity;
+        this.gasConductivity = chemProperties.gasConductivity;
     }
 
     public double getMeltingPoint(double pressure) {
@@ -136,6 +144,14 @@ public class ChemicalFluidType extends FluidType {
         return gasSpecificHeat;
     }
 
+    public float getConductivity() {
+        return fluidConductivity;
+    }
+
+    public float getGasConductivity() {
+        return gasConductivity;
+    }
+
     public double getMetalDegradationRate() {
         return metalDegradationRate;
     }
@@ -185,12 +201,16 @@ public class ChemicalFluidType extends FluidType {
         private double criticalPressure = 220.64;
         private double anchorPressure = 1.013;
 
+        // conductivity
+        private float fluidConductivity = 0.607f;
+        private float gasConductivity = 0.026f;
+
         // rates in mm/year
         private double metalDegradationRate = 0.00001;
         private double polymerDegradationRate = 0.00001;
 
         // entity harming/healing by tags
-        private List<MobEffectInstance> potentialEffects = new ArrayList<>();
+        private final List<MobEffectInstance> potentialEffects = new ArrayList<>();
 
         private ChemicalProperties() {
         }
@@ -263,6 +283,16 @@ public class ChemicalFluidType extends FluidType {
 
         public ChemicalProperties gasSpecificHeat(final double gasSpecificHeat) {
             this.gasSpecificHeat = gasSpecificHeat;
+            return this;
+        }
+
+        public ChemicalProperties fluidConductivity(final float conductivity) {
+            this.fluidConductivity = conductivity;
+            return this;
+        }
+
+        public ChemicalProperties gasConductivity(final float conductivity) {
+            this.gasConductivity = conductivity;
             return this;
         }
 

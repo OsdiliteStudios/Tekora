@@ -29,6 +29,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(42000)
                             .specificHeat(2.15)
                             .gasSpecificHeat(63.4)
+                            .fluidConductivity(0.16f)
+                            .gasConductivity(0.016f)
                             .metalDegradationRate(0.003)
                             .polymerDegradationRate(0.0005)
             );
@@ -52,6 +54,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(25500)
                             .specificHeat(1.7)
                             .gasSpecificHeat(75)
+                            .fluidConductivity(0.161f)
+                            .gasConductivity(0.015f)
                             .metalDegradationRate(0.0005)
                             .polymerDegradationRate(0.005)
             );
@@ -76,6 +80,8 @@ public class TekoraFluidTypes {
                     .tripleHeatVaporization(188000)
                     .specificHeat(3.2)
                     .gasSpecificHeat(35.6)
+                    .fluidConductivity(0.5f)
+                    .gasConductivity(0.024f)
                     .metalDegradationRate(0.003)
                     .polymerDegradationRate(0.001)
         );
@@ -99,6 +105,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(33500)
                             .specificHeat(1.63)
                             .gasSpecificHeat(82.4)
+                            .fluidConductivity(0.147f)
+                            .gasConductivity(0.012f)
                             .metalDegradationRate(0.0005)
                             .polymerDegradationRate(0.01)
             );
@@ -123,6 +131,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(31000)
                             .specificHeat(1.47)
                             .gasSpecificHeat(75.7)
+                            .fluidConductivity(0.123f)
+                            .gasConductivity(0.009f)
                             .metalDegradationRate(0.08)
                             .polymerDegradationRate(0.03)
             );
@@ -146,6 +156,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(46000)
                             .specificHeat(1.93)
                             .gasSpecificHeat(65.4)
+                            .fluidConductivity(0.171f)
+                            .gasConductivity(0.018f)
                             .metalDegradationRate(0.0002)
                             .polymerDegradationRate(0.0005)
             );
@@ -170,6 +182,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(50000)
                             .specificHeat(2.62)
                             .gasSpecificHeat(47)
+                            .fluidConductivity(0.226f)
+                            .gasConductivity(0.016f)
                             .metalDegradationRate(0.005)
                             .polymerDegradationRate(0.002)
             );
@@ -193,6 +207,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(44500)
                             .specificHeat(3.1)
                             .gasSpecificHeat(45)
+                            .fluidConductivity(0.32f)
+                            .gasConductivity(0.02f)
                             .metalDegradationRate(0.02)
                             .polymerDegradationRate(0.01)
             );
@@ -216,6 +232,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(25000)
                             .specificHeat(2)
                             .gasSpecificHeat(29)
+                            .fluidConductivity(0.25f)
+                            .gasConductivity(0.025f)
                             .metalDegradationRate(0.05)
                             .polymerDegradationRate(0.01)
             );
@@ -239,6 +257,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(51500)
                             .specificHeat(3.8)
                             .gasSpecificHeat(45)
+                            .fluidConductivity(0.57f)
+                            .gasConductivity(0.02f)
                             .metalDegradationRate(0.03)
                             .polymerDegradationRate(0.02)
             );
@@ -263,6 +283,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(44000)
                             .specificHeat(2.01)
                             .gasSpecificHeat(42.4)
+                            .fluidConductivity(0.201f)
+                            .gasConductivity(0.016f)
                             .metalDegradationRate(0.0005)
                             .polymerDegradationRate(0.001)
             );
@@ -287,6 +309,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(27000)
                             .specificHeat(2.8)
                             .gasSpecificHeat(40)
+                            .fluidConductivity(0.15f)
+                            .gasConductivity(0.01f)
                             .metalDegradationRate(4)
                             .polymerDegradationRate(1)
             );
@@ -310,6 +334,8 @@ public class TekoraFluidTypes {
                             .tripleHeatVaporization(46700)
                             .specificHeat(2.64)
                             .gasSpecificHeat(53.5)
+                            .fluidConductivity(0.2f)
+                            .gasConductivity(0.015f)
                             .metalDegradationRate(25)
                             .polymerDegradationRate(8)
             );
@@ -333,6 +359,8 @@ public class TekoraFluidTypes {
                     .tripleHeatVaporization(72500)
                     .specificHeat(2.6)
                     .gasSpecificHeat(83.7)
+                    .fluidConductivity(0.35f)
+                    .gasConductivity(0.015f)
                     .metalDegradationRate(0.02)
                     .polymerDegradationRate(0.005)
         );

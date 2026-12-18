@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.osdilites.tekora.util.UtilFunctions;
+import net.osdilites.tekora.worlddata.biome.TekoraBiomeHelpers;
 import org.jspecify.annotations.NonNull;
 
 public interface IHeatSensitive {
@@ -20,7 +21,7 @@ public interface IHeatSensitive {
         for (Direction direction : Direction.values()) {
             totalDiff += level.getBlockEntity(pos.relative(direction)) instanceof IHeatSensitive sensitive
                     ? getTransferHeat(sensitive, direction)
-                    : getCoolingDiff(direction, biomeTemp, UtilFunctions.getHeatTransferCoeff(level));
+                    : getCoolingDiff(direction, biomeTemp, TekoraBiomeHelpers.getHeatTransferCoeff(level));
         }
         return totalDiff;
     }

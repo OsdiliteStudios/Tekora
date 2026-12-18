@@ -5,16 +5,28 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.osdilites.tekora.data.SoluteKey;
 
 import java.util.Map;
+import java.util.stream.Collectors;
 
-public record TekoraDimensionData(Map<SoluteKey, Float> atmosphere, SoluteKey humidityCompound, float pressure, float heatTransfer, float gravity) {
+public record TekoraDimensionData(Map<SoluteKey, Float> atmosphere, SoluteKey humidityCompound, float pressure, float gravity, float geothermal, int dayLength) {
     public static final Codec<TekoraDimensionData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(SoluteKey.CODEC, Codec.FLOAT)
-                    .optionalFieldOf("atmosphere", Map.of()).forGetter(TekoraDimensionData::atmosphere),
+            GasConcentrationEntry.CODEC.listOf().xmap(
+                    (entries) -> entries.stream().collect(Collectors.toMap(GasConcentrationEntry::key, GasConcentrationEntry::partialAmt)),
+                    (map) -> map.entrySet().stream().map((e) -> new GasConcentrationEntry(e.getKey(), e.getValue())).toList()
+            ).fieldOf("atmosphere").forGetter(TekoraDimensionData::atmosphere),
             SoluteKey.CODEC.optionalFieldOf("humidity_compound", SoluteKey.WATER).forGetter(TekoraDimensionData::humidityCompound),
             Codec.FLOAT.optionalFieldOf("pressure", 1.01325f).forGetter(TekoraDimensionData::pressure),
-            Codec.FLOAT.optionalFieldOf("heat_transfer", 0.01f).forGetter(TekoraDimensionData::heatTransfer),
-            Codec.FLOAT.optionalFieldOf("gravity", 9.80665f).forGetter(TekoraDimensionData::gravity)
+            Codec.FLOAT.optionalFieldOf("gravity", 9.80665f).forGetter(TekoraDimensionData::gravity),
+            Codec.FLOAT.optionalFieldOf("geothermal", 1.0f).forGetter(TekoraDimensionData::geothermal),
+            Codec.INT.optionalFieldOf("day_length", 24000).forGetter(TekoraDimensionData::dayLength)
     ).apply(instance, TekoraDimensionData::new));
+
+    private record GasConcentrationEntry(SoluteKey key, float partialAmt) {
+        public static final Codec<GasConcentrationEntry> CODEC = RecordCodecBuilder.create((
+                instance) -> instance.group(
+                SoluteKey.CODEC.fieldOf("key").forGetter(GasConcentrationEntry::key),
+                Codec.FLOAT.fieldOf("partial_amt").forGetter(GasConcentrationEntry::partialAmt)
+        ).apply(instance, GasConcentrationEntry::new));
+    }
 
     public static final Map<SoluteKey, Float> EARTH_ATMOSPHERE = Map.of(
             SoluteKey.NITROGEN, 0.780772638f,

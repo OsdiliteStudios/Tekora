@@ -19,6 +19,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.osdilites.tekora.util.TekoraShaftBody;
 import net.osdilites.tekora.util.UtilFunctions;
+import net.osdilites.tekora.worlddata.biome.TekoraBiomeHelpers;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -101,7 +102,7 @@ public abstract class AbstractShaftConnectableEntity extends BlockEntity {
             if (bodyTicker && (hasFacing || hasAxis)) {
                 body.tick();
             }
-            body.addTorque(pPos, UtilFunctions.getAirResTorque(level, componentRadius(), body.getVelocity())); // this value inputted in air resistance
+            body.addTorque(pPos, TekoraBiomeHelpers.getAirResTorque(level, componentRadius(), body.getVelocity())); // this value inputted in air resistance
         } else {
             createOrJoinBody();
         }

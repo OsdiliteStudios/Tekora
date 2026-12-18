@@ -29,6 +29,7 @@ import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
 import net.osdilites.tekora.recipes.TekoraMechanicalRecipe;
 import net.osdilites.tekora.util.UtilFunctions;
+import net.osdilites.tekora.worlddata.biome.TekoraBiomeHelpers;
 
 import javax.annotation.Nullable;
 
@@ -105,7 +106,7 @@ public abstract class AbstractModularCraftEntity extends BlockEntity implements 
     public void tick(Level pLevel, BlockPos pPos, BlockState pState) {
         if (pLevel != null && !pLevel.isClientSide()) {
             // the code segment here calculates temperature behavior
-            float biomeTemp = (float) UtilFunctions.fromMcTempToKelvins(UtilFunctions.getBiomeTemperature(pLevel, pPos));
+            float biomeTemp = (float) UtilFunctions.fromMcTempToKelvins(TekoraBiomeHelpers.getBiomeTemperature(pLevel, pPos));
             if (!Float.isFinite(temperature) || temperature < 0) {
                 temperature = biomeTemp;
             }

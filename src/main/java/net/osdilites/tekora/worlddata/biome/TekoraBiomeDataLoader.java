@@ -17,7 +17,7 @@ public class TekoraBiomeDataLoader extends SimpleJsonResourceReloadListener<Teko
     public static final TekoraBiomeDataLoader INSTANCE = new TekoraBiomeDataLoader();
     private final Map<Identifier, TekoraBiomeData> values = new HashMap<>();
 
-    private static final TekoraBiomeData DEFAULT = new TekoraBiomeData(Map.of(), 0.0f);
+    private static final TekoraBiomeData DEFAULT = new TekoraBiomeData(Map.of(), 0.0f, 0.0f, 0.0f, 0, 0.0f, 0, 0, 0.01f);
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath(Tekora.MODID, "biome_data");
     public static final ListenerKey<TekoraBiomeDataLoader> LISTENER_KEY = ListenerKey.create(ID);

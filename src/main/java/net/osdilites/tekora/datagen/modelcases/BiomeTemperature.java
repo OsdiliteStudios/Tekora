@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 import net.osdilites.tekora.item.tools.ThermometerItem;
 import net.osdilites.tekora.util.UtilFunctions;
+import net.osdilites.tekora.worlddata.biome.TekoraBiomeHelpers;
 import org.jspecify.annotations.Nullable;
 
 public record BiomeTemperature() implements RangeSelectItemModelProperty {
@@ -23,7 +24,7 @@ public record BiomeTemperature() implements RangeSelectItemModelProperty {
                 return 0.5f;
             }
             float increment = (upper - lower)/10.0f;
-            float index = (float)UtilFunctions.getBiomeTemperature(owner.level(), BlockPos.containing(owner.position())) - lower;
+            float index = (float) TekoraBiomeHelpers.getBiomeTemperature(owner.level(), BlockPos.containing(owner.position())) - lower;
             return Mth.clamp(1 - index / increment, 0.0f, 1.0f);
         }
         return 0.5f;

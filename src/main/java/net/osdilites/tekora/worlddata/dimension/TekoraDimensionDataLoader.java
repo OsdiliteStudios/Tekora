@@ -18,9 +18,9 @@ public class TekoraDimensionDataLoader extends SimpleJsonResourceReloadListener<
     public static final TekoraDimensionDataLoader INSTANCE = new TekoraDimensionDataLoader();
     private final Map<Identifier, TekoraDimensionData> values = new HashMap<>();
 
-    private static final TekoraDimensionData DEFAULT = new TekoraDimensionData(TekoraDimensionData.EARTH_ATMOSPHERE, SoluteKey.WATER, 1.01325f, 0.01f, 9.80665f);
-    private static final TekoraDimensionData NETHER_DEFAULT = new TekoraDimensionData(TekoraDimensionData.NETHER_ATMOSPHERE, SoluteKey.WATER, 2.0f, 0.025f, 9.80665f);
-    private static final TekoraDimensionData END_DEFAULT = new TekoraDimensionData(TekoraDimensionData.END_ATMOSPHERE, SoluteKey.VACUUM, 0.5f, 0.002f, 9.80665f);
+    private static final TekoraDimensionData DEFAULT = new TekoraDimensionData(TekoraDimensionData.EARTH_ATMOSPHERE, SoluteKey.WATER, 1.01325f, 9.80665f, 1.0f, 24000);
+    private static final TekoraDimensionData NETHER_DEFAULT = new TekoraDimensionData(TekoraDimensionData.NETHER_ATMOSPHERE, SoluteKey.WATER, 2.0f, 9.80665f, 1.0f, 0);
+    private static final TekoraDimensionData END_DEFAULT = new TekoraDimensionData(TekoraDimensionData.END_ATMOSPHERE, SoluteKey.VACUUM, 0.5f, 9.80665f, 1.0f, 0);
 
 
     public static final Identifier ID = Identifier.fromNamespaceAndPath(Tekora.MODID, "dimension_data");

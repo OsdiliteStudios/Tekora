@@ -85,48 +85,6 @@ public class UtilFunctions {
         };
     }
 
-    public static float getPressure(Level level) { // bars (or hundred kPa)
-        if (level != null && !level.isClientSide()) {
-            return TekoraDimensionDataLoader.get(level).pressure();
-        }
-        return 1.013f;
-    }
-
-    public static float getHeatTransferCoeff(Level level) { // W^2/m K
-        if (level != null && !level.isClientSide()) {
-            return TekoraDimensionDataLoader.get(level).heatTransfer();
-        }
-        return 0;
-    }
-
-    public static float getGravity(Level level) {
-        if (level != null && !level.isClientSide()) {
-            return TekoraDimensionDataLoader.get(level).gravity();
-        }
-        return 9.80665f; // m/s^2
-    }
-
-    @Deprecated
-    public static double getAirHeatTransfer(Level level) {
-        return getHeatTransferCoeff(level);
-    }
-
-    @Deprecated
-    public static double getBiomeTemperatureInK(Level level, BlockPos pos) {
-        return fromMcTempToKelvins(getBiomeTemperature(level, pos));
-    }
-
-    public static double getBiomeTemperature(Level level, BlockPos pos) {
-        return Math.max(level.getBiome(pos).value().getBaseTemperature(), -10.926);
-    }
-
-    public static double getAirResTorque(Level level, double radius, double velocity) {
-        double pressure = getPressure(level);
-        // todo, beyond air resistance, we need to wonder about friction applied by blocks in contact with the block.
-        //  This could be done by hard coding it (as in using class hierarchies etc) or the use of json files for datapack creators or mods.
-        return -0.5 * pressure * radius * velocity; // this value inputted in air resistance
-    }
-
     public static double fromMcTempToKelvins(double mcTemp) {
         return mcTemp * 25 + 273.15;
     }

@@ -26,6 +26,7 @@ import net.osdilites.tekora.TekoraConfig;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.item.typical.TekoraItem;
 import net.osdilites.tekora.util.UtilFunctions;
+import net.osdilites.tekora.worlddata.biome.TekoraBiomeHelpers;
 import org.jspecify.annotations.Nullable;
 
 public class ThermometerItem extends Item {
@@ -109,7 +110,7 @@ public class ThermometerItem extends Item {
     @Override
     public void inventoryTick(ItemStack itemStack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
         super.inventoryTick(itemStack, level, owner, slot);
-        double mcTemp = UtilFunctions.getBiomeTemperature(level, owner.blockPosition());
+        double mcTemp = TekoraBiomeHelpers.getBiomeTemperature(level, owner.blockPosition());
         if (mcTemp > this.upperBound) {
             owner.playSound(SoundEvents.GLASS_BREAK);
             if (effect != null) {

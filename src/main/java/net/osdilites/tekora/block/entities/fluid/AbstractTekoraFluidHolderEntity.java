@@ -23,6 +23,8 @@ import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.fluid.ChemicalFluidType;
 import net.osdilites.tekora.util.UtilFunctions;
+import net.osdilites.tekora.worlddata.biome.TekoraBiomeHelpers;
+import net.osdilites.tekora.worlddata.dimension.TekoraDimensionHelpers;
 
 public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implements IHeatSensitive {
     RandomSource random = RandomSource.create();
@@ -87,7 +89,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
         if (!level.isClientSide()) {
             FluidResource resource = tank.getResource(0);
             float degradationRate = resource.isEmpty() ? 0 : (resource.getFluidType() instanceof ChemicalFluidType type ? (float)(isPlastic ? type.getPolymerDegradationRate() : type.getMetalDegradationRate()) : 0.00001f); // todo, make a fluid container and use the values in that
-            float diff = (float)(UtilFunctions.getBiomeTemperature(level, pos)) - maxTemp; // todo, we'll also use fluid temperature
+            float diff = (float)(TekoraBiomeHelpers.getBiomeTemperature(level, pos)) - maxTemp; // todo, we'll also use fluid temperature
             float tempInduced = diff > 0 ? (1 + diff + 4 * diff * diff) : 1;
             durability -= degradationRate * tempInduced * 0.05f / chemResistance;
             temperature = resource.getFluidType().getTemperature(); // todo, make this into like a map so we can store temperature alongside a fluid
@@ -157,7 +159,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                             // if value is 3 and recipValue is 3 -> Whichever has less fluid in proportion to capacity gets fluid added to it,
                             //                                      unless it's affected by gravity where the gravitational pull may pull things down.
                             // if it's 3, we need to factor gravity assuming something is y
-                            float g = UtilFunctions.getGravity(level);
+                            float g = TekoraDimensionHelpers.getGravity(level);
                             float currRatio = (float)amt / capacity;
                             float recipRatio = (float)handler.getAmountAsInt(0) / handler.getCapacityAsInt(0, handler.getResource(0));
                             float gOffset = switch (dir) {

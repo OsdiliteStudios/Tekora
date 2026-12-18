@@ -23,6 +23,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.util.UtilFunctions;
+import net.osdilites.tekora.worlddata.biome.TekoraBiomeHelpers;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractThermalEntity extends BlockEntity implements MenuProvider, IHeatSensitive {
@@ -69,7 +70,7 @@ public abstract class AbstractThermalEntity extends BlockEntity implements MenuP
 
     public void tick(Level level, BlockPos pos, BlockState blockState) {
         if (level != null && !level.isClientSide()) {
-            float biomeTemp = (float) UtilFunctions.fromMcTempToKelvins(UtilFunctions.getBiomeTemperature(level, pos));
+            float biomeTemp = (float) UtilFunctions.fromMcTempToKelvins(TekoraBiomeHelpers.getBiomeTemperature(level, pos));
             if (!Float.isFinite(temperature) || temperature < 0) {
                 temperature = biomeTemp;
             }

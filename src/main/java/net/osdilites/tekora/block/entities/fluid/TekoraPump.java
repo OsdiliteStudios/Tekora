@@ -33,10 +33,10 @@ public class TekoraPump extends AbstractTekoraFluidHolder {
                 .setValue(UP_FLOW, 0));
     }
 
-    public TekoraPump(String name, float chemResistance, float maxTemp, float heatCapacity, float conductivity) {
+    public TekoraPump(String name, float chemResistance, float maxTemp, float heatCapacity, float conductivity, float calibrationConst) {
         super(Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noOcclusion().requiresCorrectToolForDrops()
                 .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))),
-                chemResistance, false, maxTemp, heatCapacity, conductivity);
+                chemResistance, false, maxTemp, heatCapacity, conductivity, calibrationConst);
         registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
                 .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
                 .setValue(UP_FLOW, 0));
@@ -59,6 +59,6 @@ public class TekoraPump extends AbstractTekoraFluidHolder {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TekoraPumpEntity(blockPos, blockState, this.chemResistance, this.maxTemp, this.heatCapacity, this.conductivity);
+        return new TekoraPumpEntity(blockPos, blockState, this.chemResistance, this.maxTemp, this.heatCapacity, this.conductivity, this.calibrationConst);
     }
 }

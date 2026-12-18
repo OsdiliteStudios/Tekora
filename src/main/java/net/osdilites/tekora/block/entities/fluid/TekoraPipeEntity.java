@@ -15,12 +15,12 @@ import net.osdilites.tekora.data.TekoraComponents;
 public class TekoraPipeEntity extends AbstractTekoraFluidHolderEntity implements IHeatSensitive {
     public static final float PIPE_DURABILITY = 500.0f;
 
-    public TekoraPipeEntity(BlockPos worldPosition, BlockState blockState, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity) {
-        super(TekoraBlockEntities.PIPE.get(), worldPosition, blockState, chemResistance, isPlastic, maxTemp, heatCapacity, conductivity, 250);
+    public TekoraPipeEntity(BlockPos worldPosition, BlockState blockState, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity, float calibrationConst) {
+        super(TekoraBlockEntities.PIPE.get(), worldPosition, blockState, chemResistance, isPlastic, maxTemp, heatCapacity, conductivity, calibrationConst,250);
     }
 
     public TekoraPipeEntity(BlockPos worldPosition, BlockState blockState) {
-        this(worldPosition, blockState, 0.8f, false, 12.0f, 1.0f, 1.0f);
+        this(worldPosition, blockState, 0.8f, false, 12.0f, 1.0f, 1.0f, 1.0f);
     }
 
     @Deprecated
@@ -55,5 +55,10 @@ public class TekoraPipeEntity extends AbstractTekoraFluidHolderEntity implements
     @Override
     public float getContactArea(Direction dir) {
         return 0.140625f;
+    }
+
+    @Override
+    protected float transferRate() {
+        return super.transferRate() * 0.375f; // todo, we might change model size in the future, but this should be cross area divided by length
     }
 }

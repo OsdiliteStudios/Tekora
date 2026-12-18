@@ -36,10 +36,10 @@ public class TekoraDrain extends AbstractTekoraFluidHolder {
         this.conductivity = 1.0f;
     }
 
-    public TekoraDrain(String name, float chemResistance, float maxTemp, float heatCapacity, float conductivity) {
+    public TekoraDrain(String name, float chemResistance, float maxTemp, float heatCapacity, float conductivity, float calibrationConst) {
         super(Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noOcclusion().requiresCorrectToolForDrops()
                 .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))),
-                chemResistance, false, maxTemp, heatCapacity, conductivity);
+                chemResistance, false, maxTemp, heatCapacity, conductivity, calibrationConst);
         registerDefaultState(defaultBlockState().setValue(DOWN_FLOW, 0));
         this.chemResistance = chemResistance;
         this.maxTemp = maxTemp;
@@ -60,6 +60,6 @@ public class TekoraDrain extends AbstractTekoraFluidHolder {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TekoraDrainEntity(blockPos, blockState, this.chemResistance, this.maxTemp, this.heatCapacity, this.conductivity);
+        return new TekoraDrainEntity(blockPos, blockState, this.chemResistance, this.maxTemp, this.heatCapacity, this.conductivity, this.calibrationConst);
     }
 }

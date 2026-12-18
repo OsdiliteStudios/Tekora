@@ -74,6 +74,12 @@ public class TekoraBlocks {
     public static final DeferredHolder<Block, Block> TEFLON_PIPE =
             createPipeBlock("teflon_pipe", 0.98f, true, 10.4f, 1.0f, 0.25f, 1.05f);
 
+    // todo, change the heat capacity based off of the volume and specific heat capacity
+    public static final DeferredHolder<Block, Block> COPPER_DRAIN =
+            createDrainBlock("copper_drain", 0.8f, 12.0f, 1.0f, 401.0f, 1.0f);
+    public static final DeferredHolder<Block, Block> STEEL_DRAIN =
+            createDrainBlock("steel_drain", 0.8f, 32.0f, 1.0f, 16.0f, 0.95f);
+
     // megablock components
     public static final DeferredHolder<Block, KilnFurnace> KILN_FURNACE =
             createBlock("kiln_furnace", KilnFurnace::new);

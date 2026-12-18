@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -42,6 +43,30 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
     protected final int capacity;
     protected final FluidStacksResourceHandler tank;
 
+    protected final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int i) {
+            return (int) switch (i) {
+                case 0 -> temperature;
+                case 1 -> durability;
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int i, int i1) {
+            switch (i) {
+                case 0 -> temperature = i1;
+                case 1 -> durability = i1;
+            }
+        }
+
+        @Override
+        public int getCount() {
+            return 1;
+        }
+    };
+
     public AbstractTekoraFluidHolderEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity, float calibrationConst, int capacity) {
         super(type, worldPosition, blockState);
         this.chemResistance = chemResistance;
@@ -51,6 +76,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
         this.conductivity = conductivity;
         this.maxDurability = capacity;
         this.calibrationConst = calibrationConst;
+
         this.tank = new FluidStacksResourceHandler(1, capacity) {
             @Override
             protected void onContentsChanged(int index, FluidStack previousContents) {
@@ -222,7 +248,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                     float q = kEff * getContactArea(dir) * (iniT2 - iniT1) * 0.05f;
 
                     float change1 = q / (amt * c1);
-                    float change2 = q / (amt * c2);
+                    float change2 = q / (byAmt * c2);
 
                     // todo, figure out how to update and save this type of data within a fluid resource
                     if (iniT1 > iniT2) {

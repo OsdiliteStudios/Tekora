@@ -37,6 +37,7 @@ public abstract class AbstractTekoraFluidHolder extends BaseEntityBlock {
     protected final float maxTemp; // in Minecraft temperature units
     protected final float heatCapacity;
     protected final float conductivity;
+    protected final float calibrationConst;
 
     // here's the chemical coefficients for each metal
     //Copper 0.8
@@ -45,10 +46,10 @@ public abstract class AbstractTekoraFluidHolder extends BaseEntityBlock {
     //Aluminum 1.0
     //Titanium 0.1
     protected AbstractTekoraFluidHolder(Properties properties) {
-        this(properties, 0.8f, false, 12.0f, 1.0f, 1.0f);
+        this(properties, 0.8f, false, 12.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    protected AbstractTekoraFluidHolder(Properties properties, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity) {
+    protected AbstractTekoraFluidHolder(Properties properties, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity, float calibrationConst) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(DISREPAIR, 3));
         this.chemResistance = chemResistance;
@@ -56,6 +57,7 @@ public abstract class AbstractTekoraFluidHolder extends BaseEntityBlock {
         this.maxTemp = maxTemp;
         this.heatCapacity = heatCapacity;
         this.conductivity = conductivity;
+        this.calibrationConst = calibrationConst;
     }
 
     @Override

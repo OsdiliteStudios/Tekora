@@ -8,13 +8,13 @@ import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 public class TekoraPumpEntity extends AbstractTekoraFluidHolderEntity {
     public static final float PUMP_DURABILITY = 1000.0f;
 
-    public TekoraPumpEntity(BlockPos worldPosition, BlockState blockState, float chemResistance, float maxTemp, float heatCapacity, float conductivity) {
-        super(TekoraBlockEntities.PUMP.get(), worldPosition, blockState, chemResistance, false, maxTemp, heatCapacity, conductivity, 1000);
+    public TekoraPumpEntity(BlockPos worldPosition, BlockState blockState, float chemResistance, float maxTemp, float heatCapacity, float conductivity, float calibrationConst) {
+        super(TekoraBlockEntities.PUMP.get(), worldPosition, blockState, chemResistance, false, maxTemp, heatCapacity, conductivity, calibrationConst,1000);
         this.durability = PUMP_DURABILITY;
     }
 
     public TekoraPumpEntity(BlockPos worldPosition, BlockState blockState) {
-        this(worldPosition, blockState, 0.8f, 12.0f, 1.0f, 1.0f);
+        this(worldPosition, blockState, 0.8f, 12.0f, 1.0f, 1.0f, 1.0f);
     }
 
     @Override

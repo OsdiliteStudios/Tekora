@@ -15,8 +15,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import net.osdilites.tekora.block.entities.IHeatSensitive;
 import net.osdilites.tekora.fluid.ChemicalFluidType;
@@ -31,13 +33,14 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
     protected final float maxTemp;
     protected final float heatCapacity;
     protected final float conductivity;
+    protected final float calibrationConst;
 
     protected float temperature;
 
     protected final int capacity;
     protected final FluidStacksResourceHandler tank;
 
-    public AbstractTekoraFluidHolderEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity, int capacity) {
+    public AbstractTekoraFluidHolderEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity, float calibrationConst, int capacity) {
         super(type, worldPosition, blockState);
         this.chemResistance = chemResistance;
         this.isPlastic = isPlastic;
@@ -45,6 +48,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
         this.heatCapacity = heatCapacity;
         this.conductivity = conductivity;
         this.maxDurability = capacity;
+        this.calibrationConst = calibrationConst;
         this.tank = new FluidStacksResourceHandler(1, capacity) {
             @Override
             protected void onContentsChanged(int index, FluidStack previousContents) {
@@ -140,32 +144,64 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                         case EAST -> partnerState.getValue(TekoraBlockStateProperties.WEST_FLOW);
                         case WEST -> partnerState.getValue(TekoraBlockStateProperties.EAST_FLOW);
                     };
-                    // 1 means in, 2 means out, 3 means depends on physics
+                    // 1 means in, 2 means out, 3 means depends on context
                     if (recipValue == value && value != 3) continue;
 
                     int amt = tank.getAmountAsInt(0);
                     if (amt < this.capacity) {
                         try {
-                            // if it's 3, we need to factor gravity assuming something is y
-                            boolean applyGravity = dir.getAxis() == Direction.Axis.Y;
-                            if (value == 3 && recipValue == 3) {
-
-                            } else {
-                                // todo, come up with a better equation for this
-                                float exactAmt = (float)this.capacity / resource.getFluidType().getTemperature();
-                                int added = (int)(exactAmt) + (random.nextFloat() <= exactAmt ? 1 : 0);
-                                if (value == 1) { // going in to the tank
-                                    tank.set(0, resource, amt + added);
-                                } else if (value == 2) { // going out of the tank
-                                    //
-                                }
-                            }
-
+                            // todo, test the code
                             // concept:
                             // if value is 1 and recipValue is 2 or 3 -> This block gets fluid added on to it, and removed from the neighbor
                             // if value is 2 and recipValue is 1 or 3 -> This block gets fluid removed from it, and added to the neighbor
                             // if value is 3 and recipValue is 3 -> Whichever has less fluid in proportion to capacity gets fluid added to it,
                             //                                      unless it's affected by gravity where the gravitational pull may pull things down.
+                            // if it's 3, we need to factor gravity assuming something is y
+                            float g = UtilFunctions.getGravity(level);
+                            float currRatio = (float)amt / capacity;
+                            float recipRatio = (float)handler.getAmountAsInt(0) / handler.getCapacityAsInt(0, handler.getResource(0));
+                            float gOffset = switch (dir) {
+                                case UP -> g;
+                                case DOWN -> -g;
+                                default -> 0;
+                            };
+                            float exactAmt = transferRate() * Math.max(0, recipRatio - currRatio + gOffset) / (1 + (resource.getFluidType().getViscosity() / 1000.0f));
+
+                            try (Transaction transaction = Transaction.openRoot()) {
+                                int flag = 0;
+                                if (value == 3 && recipValue == 3) {
+                                    if (dir.getAxis() == Direction.Axis.Y) {
+                                        if (dir == Direction.DOWN) {
+                                            flag = 3;
+                                        } else if (dir == Direction.UP) {
+                                            flag = 2;
+                                        }
+                                    } else {
+                                        if (currRatio > recipRatio) {
+                                            flag = 3;
+                                        } else if (recipRatio > currRatio) {
+                                            flag = 2;
+                                        }
+                                    }
+                                } else {
+                                    if (value == 1) {
+                                        flag = 2;
+                                    } else if (value == 2) {
+                                        flag = 3;
+                                    }
+                                }
+
+                                if ((flag & 0b10) == 0b10) {
+                                    int change = (int)exactAmt + (random.nextFloat() <= (exactAmt % 1) ? 1 : 0);
+                                    if ((flag & 0b01) == 0b01) {
+                                        ResourceHandlerUtil.moveStacking(tank, handler, _ -> true, change, transaction);
+                                    } else {
+
+                                        ResourceHandlerUtil.moveStacking(handler, tank, _ -> true, change, transaction);
+                                    }
+                                }
+                                transaction.commit();
+                            }
                         } catch (Exception _) {
                         }
                     }
@@ -174,6 +210,10 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
             setChanged();
             level.setBlockAndUpdate(pos, blockState);
         }
+    }
+
+    protected float transferRate() {
+        return calibrationConst;
     }
 
     public boolean applyWrench(Direction dir) {

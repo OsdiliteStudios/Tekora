@@ -93,16 +93,16 @@ public class TekoraPipe extends AbstractTekoraFluidHolder {
     }
 
     private TekoraPipe(Properties properties) {
-        super(properties.noOcclusion().requiresCorrectToolForDrops(), 0.8f, false, 12.0f, 1.0f, 1.0f);
+        super(properties.noOcclusion().requiresCorrectToolForDrops(), 0.8f, false, 12.0f, 1.0f, 1.0f, 1.0f);
         registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
                 .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
                 .setValue(UP_FLOW, 0).setValue(DOWN_FLOW, 0));
     }
 
-    public TekoraPipe(String name, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity) {
+    public TekoraPipe(String name, float chemResistance, boolean isPlastic, float maxTemp, float heatCapacity, float conductivity, float calibrationConst) {
         super(Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noOcclusion().requiresCorrectToolForDrops()
                 .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Tekora.MODID, name))),
-                chemResistance, isPlastic, maxTemp, heatCapacity, conductivity);
+                chemResistance, isPlastic, maxTemp, heatCapacity, conductivity, calibrationConst);
         registerDefaultState(defaultBlockState().setValue(EAST_FLOW, 0).setValue(WEST_FLOW, 0)
                 .setValue(NORTH_FLOW, 0).setValue(SOUTH_FLOW, 0)
                 .setValue(UP_FLOW, 0).setValue(DOWN_FLOW, 0));
@@ -157,7 +157,7 @@ public class TekoraPipe extends AbstractTekoraFluidHolder {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TekoraPipeEntity(blockPos, blockState, chemResistance, isPlastic, maxTemp, heatCapacity, conductivity);
+        return new TekoraPipeEntity(blockPos, blockState, chemResistance, isPlastic, maxTemp, heatCapacity, conductivity, this.calibrationConst);
     }
 
     @Override

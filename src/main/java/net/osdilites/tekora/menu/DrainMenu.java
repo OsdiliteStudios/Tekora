@@ -26,8 +26,7 @@ public class DrainMenu extends TekoraItemMenu {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 // todo figure out what to put in place of ItemAccess
-                //return itemStack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forHandlerIndex(handler)) != null;
-                return false;
+                return itemStack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forHandlerIndex(handler, 0)) != null;
             }
         });
 

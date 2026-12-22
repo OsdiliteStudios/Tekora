@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlockStateProperties;
 import org.jspecify.annotations.Nullable;
@@ -67,7 +66,14 @@ public class TekoraDrain extends AbstractTekoraFluidHolder {
 
     @Override
     protected InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        // todo, right clicking with a bucket should make things fill up.
+        // todo, test if right clicking with a bucket would fill the drain up.
+        if (!level.isClientSide()) {
+            BlockEntity entity = level.getBlockEntity(pos);
+            if (entity instanceof TekoraDrainEntity drain) {
+                ItemStack newStack = drain.fillWithFluid(player, itemStack);
+                player.setItemInHand(hand, newStack);
+            }
+        }
 
         return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
     }

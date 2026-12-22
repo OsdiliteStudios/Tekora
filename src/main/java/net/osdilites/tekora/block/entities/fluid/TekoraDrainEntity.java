@@ -4,14 +4,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
-import net.osdilites.tekora.block.entities.thermal.StoveFurnaceEntity;
 import net.osdilites.tekora.menu.DrainMenu;
 import org.jspecify.annotations.Nullable;
 
@@ -38,6 +46,38 @@ public class TekoraDrainEntity extends AbstractTekoraFluidHolderEntity implement
     @Override
     public Component getDisplayName() {
         return getBlockState().getBlock().getName();
+    }
+
+    public ItemStack fillWithFluid(Player player, ItemStack inItem) {
+        try(Transaction transaction = Transaction.openRoot()) {
+            int cnt = inItem.getCount();
+            ItemAccess access = ItemAccess.forHandlerIndex(PlayerInventoryWrapper.of(player), EquipmentSlot.MAINHAND.getIndex());
+            ResourceHandler<FluidResource> original = inItem.getCapability(Capabilities.Fluid.ITEM, access);
+
+            if (original != null) {
+                FluidResource fluidRscr = original.getResource(0);
+                FluidResource contentRscr = tank.getResource(0);
+                if (fluidRscr.getFluidType().equals(contentRscr.getFluidType())) {
+                    int destAmt = tank.getAmountAsInt(0);
+                    int orgAmt = original.getAmountAsInt(0);
+                    if (destAmt + orgAmt <= 1000) {
+                        original.extract(fluidRscr, orgAmt, transaction);
+                        tank.set(0, fluidRscr, destAmt + orgAmt);
+                        Item remain = switch (orgAmt) {
+                            // todo, find or create corresponding instance variables for the values for synchronization sake.
+                            case 1000 -> Items.BUCKET;
+                            case 333 -> Items.GLASS_BOTTLE;
+                            default -> null;
+                        };
+                        if (remain != null) {
+                            return new ItemStack(remain, cnt-1);
+                        }
+                    }
+                }
+            }
+
+        }
+        return inItem;
     }
 
     @Override

@@ -2,9 +2,10 @@ package net.osdilites.tekora.block.entities.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -323,5 +325,13 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         input.child("modcraft.tank").ifPresent(tank::deserialize);
+    }
+
+    public void effectEnvironment(ServerLevel level, BlockPos pos, BlockState state) {
+        FluidType type = tank.getResource(0).getFluidType();
+        if (type instanceof ChemicalFluidType chemicalType) {
+            AreaEffectCloud cloud = new AreaEffectCloud(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+
+        }
     }
 }

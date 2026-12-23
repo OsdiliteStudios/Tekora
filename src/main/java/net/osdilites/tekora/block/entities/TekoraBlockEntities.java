@@ -93,7 +93,7 @@ public class TekoraBlockEntities {
 
     public static final Supplier<BlockEntityType<TekoraDrainEntity>> DRAIN =
             BLOCK_ENTITIES.register("tekora_drain", () -> new BlockEntityType<>(TekoraDrainEntity::new,
-                    Set.of()));
+                    Set.of(TekoraBlocks.COPPER_DRAIN.get(), TekoraBlocks.STEEL_DRAIN.get())));
 
     public static final Supplier<BlockEntityType<TekoraPumpEntity>> PUMP =
             BLOCK_ENTITIES.register("tekora_pump", () -> new BlockEntityType<>(TekoraPumpEntity::new,

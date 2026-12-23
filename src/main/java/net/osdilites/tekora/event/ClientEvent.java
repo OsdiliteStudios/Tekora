@@ -24,14 +24,10 @@ import net.osdilites.tekora.Tekora;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 import net.osdilites.tekora.fluid.TekoraFluids;
-import net.osdilites.tekora.menu.screens.StoveFurnaceScreen;
+import net.osdilites.tekora.menu.screens.*;
 import net.osdilites.tekora.renderers.*;
 import net.osdilites.tekora.menu.DeployerMenu;
 import net.osdilites.tekora.menu.TekoraMenus;
-import net.osdilites.tekora.menu.screens.BasinScreen;
-import net.osdilites.tekora.menu.screens.DeployerScreen;
-import net.osdilites.tekora.menu.screens.DepotScreen;
-import net.osdilites.tekora.menu.screens.KilnFurnaceScreen;
 import net.osdilites.tekora.menu.models.ModularPartModel;
 import net.osdilites.tekora.menu.models.TekoraBlockRenderers;
 
@@ -104,6 +100,7 @@ public class ClientEvent {
         event.register(TekoraMenus.KILN_FURNACE_MENU.get(), KilnFurnaceScreen::new);
         event.register(TekoraMenus.PRINTER_MENU.get(), DeployerScreen::new);
         event.register(TekoraMenus.STOVE_FURNACE_MENU.get(), StoveFurnaceScreen::new);
+        event.register(TekoraMenus.DRAIN_MENU.get(), DrainScreen::new);
     }
 
     /// Color is in 0xAARRGGBB order
@@ -112,7 +109,7 @@ public class ClientEvent {
             new Material(Identifier.withDefaultNamespace("block/water_still")),
             new Material(Identifier.withDefaultNamespace("block/water_flow")),
             new Material(Identifier.withDefaultNamespace("block/water_overlay")),
-            state -> hexColor);
+                _ -> hexColor);
     }
 
     @SubscribeEvent 

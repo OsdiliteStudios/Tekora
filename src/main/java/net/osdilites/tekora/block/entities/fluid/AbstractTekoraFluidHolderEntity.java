@@ -41,6 +41,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
     protected final float calibrationConst;
 
     protected float temperature;
+    protected float fluidFlowRate;
 
     protected final int capacity;
     protected final FluidStacksResourceHandler tank;
@@ -142,6 +143,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
             if (playSound) {
                 level.playLocalSound(pos, isPlastic ? SoundEvents.WOOL_BREAK : SoundEvents.COPPER_BREAK, SoundSource.BLOCKS, 1, 1, false);
             }
+            int amt = tank.getAmountAsInt(0);
             for (Direction dir : Direction.values()) {
                 boolean skip = switch (dir) {
                     case UP -> !blockState.hasProperty(TekoraBlockStateProperties.UP_FLOW) || blockState.getValue(TekoraBlockStateProperties.UP_FLOW) == 0;
@@ -179,7 +181,6 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
 
                     // this segment of the code handles behavior on fluid interactions when a pipe interacts with another one.
                     FluidResource byResource = handler.getResource(0);
-                    int amt = tank.getAmountAsInt(0);
                     int byAmt = handler.getAmountAsInt(0);
                     if (amt < this.capacity) {
                         try {
@@ -264,6 +265,7 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
                     }
                 }
             }
+            fluidFlowRate = (tank.getAmountAsInt(0) - amt) * 20.0f;
             setChanged();
             level.setBlockAndUpdate(pos, blockState);
         }
@@ -333,5 +335,13 @@ public abstract class AbstractTekoraFluidHolderEntity extends BlockEntity implem
             AreaEffectCloud cloud = new AreaEffectCloud(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
 
         }
+    }
+
+    public FluidStack getFluid() {
+        return tank.getResource(0).toStack(tank.getAmountAsInt(0));
+    }
+
+    public float getFluidFlowRate() {
+        return fluidFlowRate;
     }
 }

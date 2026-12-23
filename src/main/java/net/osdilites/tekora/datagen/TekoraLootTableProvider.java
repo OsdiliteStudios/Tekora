@@ -48,9 +48,12 @@ public class TekoraLootTableProvider extends BlockLootSubProvider {
 
         addOre(TekoraBlocks.BAUXITE_ORE.get(), TekoraItems.BAUXITE.get());
 
-        add(TekoraBlocks.COPPER_PIPE.get(), this::dropPipe);
-        add(TekoraBlocks.STEEL_PIPE.get(), this::dropPipe);
-        add(TekoraBlocks.TEFLON_PIPE.get(), this::dropPipe);
+        add(TekoraBlocks.COPPER_PIPE.get(), this::dropFluidHolder);
+        add(TekoraBlocks.STEEL_PIPE.get(), this::dropFluidHolder);
+        add(TekoraBlocks.TEFLON_PIPE.get(), this::dropFluidHolder);
+
+        add(TekoraBlocks.COPPER_DRAIN.get(), this::dropFluidHolder);
+        add(TekoraBlocks.STEEL_DRAIN.get(), this::dropFluidHolder);
 
         add(TekoraBlocks.APPLIER.get(), this::dropMechTopPart);
         add(TekoraBlocks.CRUSHER.get(), this::dropMechTopPart);
@@ -91,7 +94,7 @@ public class TekoraLootTableProvider extends BlockLootSubProvider {
         return TekoraBlocks.BLOCKS.getEntries().stream().map(Holder::value)::iterator;
     }
 
-    private LootTable.Builder dropPipe(Block pipe) {
+    private LootTable.Builder dropFluidHolder(Block pipe) {
         LootPool.Builder builder = LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0f))
                 .add(LootItem.lootTableItem(pipe.asItem()))

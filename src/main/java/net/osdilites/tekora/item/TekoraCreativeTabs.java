@@ -33,6 +33,9 @@ public class TekoraCreativeTabs {
                         out.accept(TekoraBlocks.STEEL_PIPE.get().asItem());
                         out.accept(TekoraBlocks.TEFLON_PIPE.get().asItem());
 
+                        out.accept(TekoraBlocks.COPPER_DRAIN.get().asItem());
+                        out.accept(TekoraBlocks.STEEL_DRAIN.get().asItem());
+
                         out.accept(TekoraBlocks.STEEL_BLOCK.get().asItem());
                         out.accept(TekoraBlocks.FIRE_BRICKS.get().asItem());
                         out.accept(TekoraBlocks.FIRE_CLAY.get().asItem());

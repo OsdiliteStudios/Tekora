@@ -14,6 +14,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.osdilites.tekora.block.TekoraBlocks;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
 import net.osdilites.tekora.data.TekoraComponents;
+import net.osdilites.tekora.entities.TekoraEntities;
 import net.osdilites.tekora.fluid.TekoraFluids;
 import net.osdilites.tekora.fluid.TekoraFluidTypes;
 import net.osdilites.tekora.item.TekoraItems;
@@ -38,6 +39,7 @@ public class Tekora {
         TekoraItems.register(modEventBus);
         TekoraMenus.register(modEventBus);
         TekoraBlockEntities.register(modEventBus);
+        TekoraEntities.register(modEventBus);
         TekoraCreativeTabs.register(modEventBus);
         TekoraRecipes.register(modEventBus);
 

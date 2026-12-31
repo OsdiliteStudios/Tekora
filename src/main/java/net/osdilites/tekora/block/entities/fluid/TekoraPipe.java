@@ -35,33 +35,33 @@ public class TekoraPipe extends AbstractTekoraFluidHolder {
     private static final VoxelShape CENTER = Block.box(5, 5, 5, 11, 11, 11);
 
     private static final VoxelShape EAST = Shapes.or(
-            Block.box(8, 6, 6, 16, 10, 10),
+            Block.box(8, 5, 5, 16, 11, 11),
             Block.box(14, 5, 5, 16, 11, 11)
     );
 
     private static final VoxelShape WEST = Shapes.or(
-            Block.box(0, 6, 6, 8, 10, 10),
+            Block.box(0, 5, 5, 8, 11, 11),
             Block.box(0, 5, 5, 2, 11, 11)
     );
 
     private static final VoxelShape NORTH = Shapes.or(
-            Block.box(6, 6, 0, 10, 10, 8),
+            Block.box(5, 5, 0, 11, 11, 8),
             Block.box(5, 5, 0, 11, 11, 2)
     );
 
     private static final VoxelShape SOUTH = Shapes.or(
-            Block.box(6, 6, 8, 10, 10, 16),
+            Block.box(5, 5, 8, 11, 11, 16),
             Block.box(5, 5, 14, 11, 11, 16)
     );
 
     private static final VoxelShape BELOW = Shapes.or(
-            Block.box(6, 0, 6, 10, 8, 10),
-            Block.box(5, 0, 5, 11, 2, 11)
+            Block.box(6, 0, 6, 11, 8, 11),
+            Block.box(6, 0, 6, 11, 2, 11)
     );
 
     private static final VoxelShape ABOVE = Shapes.or(
-            Block.box(6, 8, 6, 10, 16, 10),
-            Block.box(5, 14, 5, 11, 16, 11)
+            Block.box(6, 8, 6, 11, 16, 11),
+            Block.box(6, 14, 6, 11, 16, 11)
     );
 
     private static final VoxelShape[] SHAPES = shapes();
@@ -141,10 +141,10 @@ public class TekoraPipe extends AbstractTekoraFluidHolder {
             connection |= 0b010000;
         }
         if (state.hasProperty(UP_FLOW) && state.getValue(UP_FLOW) > 0) {
-            connection |= 0b001000;
+            connection |= 0b000100;
         }
         if (state.hasProperty(DOWN_FLOW) && state.getValue(DOWN_FLOW) > 0) {
-            connection |= 0b000100;
+            connection |= 0b001000;
         }
         if (state.hasProperty(NORTH_FLOW) && state.getValue(NORTH_FLOW) > 0) {
             connection |= 0b000010;

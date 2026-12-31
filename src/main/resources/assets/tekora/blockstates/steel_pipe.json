@@ -34,28 +34,28 @@
 
     {
       "when": { "up_flow": "1" },
-      "apply": { "model": "tekora:block/steel_pipe_arm_in", "x": 90 }
+      "apply": { "model": "tekora:block/steel_pipe_arm_in", "x": 270 }
     },
     {
       "when": { "up_flow": "2" },
-      "apply": { "model": "tekora:block/steel_pipe_arm_out", "x": 90 }
+      "apply": { "model": "tekora:block/steel_pipe_arm_out", "x": 270 }
     },
     {
       "when": { "up_flow": "3" },
-      "apply": { "model": "tekora:block/steel_pipe_arm", "x": 90 }
+      "apply": { "model": "tekora:block/steel_pipe_arm", "x": 270 }
     },
 
     {
       "when": { "down_flow": "1" },
-      "apply": { "model": "tekora:block/steel_pipe_arm_in", "x": 270 }
+      "apply": { "model": "tekora:block/steel_pipe_arm_in", "x": 90 }
     },
     {
       "when": { "down_flow": "2" },
-      "apply": { "model": "tekora:block/steel_pipe_arm_out", "x": 270 }
+      "apply": { "model": "tekora:block/steel_pipe_arm_out", "x": 90 }
     },
     {
       "when": { "down_flow": "3" },
-      "apply": { "model": "tekora:block/steel_pipe_arm", "x": 270 }
+      "apply": { "model": "tekora:block/steel_pipe_arm", "x": 90 }
     },
 
     {

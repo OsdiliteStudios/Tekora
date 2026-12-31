@@ -43,6 +43,12 @@ public class TekoraComponents {
                     .networkSynchronized(ByteBufCodecs.FLOAT)
                     .build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<FluidContent>> FLUID =
+            COMPONENTS.register("fluid", () -> DataComponentType.<FluidContent>builder()
+                    .persistent(FluidContent.CODEC)
+                    .networkSynchronized(FluidContent.STREAM_CODEC)
+                    .build());
+
     public static void register(IEventBus eventBus) {
         COMPONENTS.register(eventBus);
     }

@@ -23,7 +23,7 @@ public class DrainMenu extends TekoraItemMenu {
         super(TekoraMenus.DRAIN_MENU.get(), containerId, inventory, data);
         this.blockEntity = (TekoraDrainEntity) blockEntity;
 
-        addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 92, 36) {
+        addSlot(new ResourceHandlerSlot(handler, handler::set, 0, 94, 34) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
                 // todo figure out what to put in place of ItemAccess

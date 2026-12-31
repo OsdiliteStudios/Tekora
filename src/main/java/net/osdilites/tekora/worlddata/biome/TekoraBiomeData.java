@@ -2,7 +2,7 @@ package net.osdilites.tekora.worlddata.biome;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.osdilites.tekora.data.Microbe;
+import net.osdilites.tekora.worldgen.microbe.Microbe;
 
 import java.util.Map;
 import java.util.stream.Collectors;

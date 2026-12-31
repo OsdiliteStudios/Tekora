@@ -26,4 +26,8 @@ public class DistributionHelper {
             default -> throw new IllegalArgumentException("Unsupported distribution: " + response);
         };
     }
+
+    public static float getResponseMultiplier(DistributionPair pair, float input) {
+        return getResponseMultiplier(pair.response(), pair.anchor(), pair.adjuster(), input) * pair.multiplier();
+    }
 }

@@ -38,6 +38,7 @@ import net.osdilites.tekora.block.entities.mechanical.AbstractDeployingMachineEn
 import net.osdilites.tekora.block.entities.mechanical.AbstractModularMachineEntity;
 import net.osdilites.tekora.data.SoluteKey;
 import net.osdilites.tekora.fluid.ChemicalFluidType;
+import net.osdilites.tekora.fluid.FluidHelpers;
 import net.osdilites.tekora.menu.BasinMenu;
 import net.osdilites.tekora.recipes.ReactionRecipe;
 import net.osdilites.tekora.recipes.ReactionRecipeHelpers;
@@ -50,7 +51,6 @@ import net.osdilites.tekora.recipes.ReactionRecipeHelpers.ReactionSide;
 import net.osdilites.tekora.recipes.ReactionRecipeHelpers.ReactionState;
 import net.osdilites.tekora.recipes.ingredient.ChemicalIngredient;
 import net.osdilites.tekora.recipes.inputs.ReactionRecipeInput;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -307,6 +307,10 @@ public class BasinEntity extends AbstractModularCraftEntity {
         return tank.getResource(0).toStack(tank.getAmountAsInt(0));
     }
 
+    /**
+     * method moved to {@link net.osdilites.tekora.fluid.FluidHelpers}
+     * */
+    @Deprecated
     private void fillTank() {
         try(Transaction transaction = Transaction.openRoot()) {
             ItemAccess itemAccess = ItemAccess.forHandlerIndex(inventory, FLUID_INPUT_SLOT);
@@ -348,6 +352,10 @@ public class BasinEntity extends AbstractModularCraftEntity {
         }
     }
 
+    /**
+     * method moved to {@link net.osdilites.tekora.fluid.FluidHelpers}
+     * */
+    @Deprecated
     private void emptyTank() {
         int amt = tank.getAmountAsInt(0);
         if (amt < ChemicalFluidType.BOTTLE_VOLUME) return;
@@ -412,9 +420,9 @@ public class BasinEntity extends AbstractModularCraftEntity {
         // problems with putting fill and empty logic in onContentsChanged:
         // because items can change in-slot during a transaction, unwanted calls are triggered
         if (hasFluidItemStackInSlot()) {
-            fillTank();
+            FluidHelpers.fillTank(inventory, tank, pLevel, pPos, FLUID_INPUT_SLOT);
         } else if (hasFluidCapability(FLUID_OUTPUT_SLOT)) {
-            emptyTank();
+            FluidHelpers.emptyTank(inventory, tank, pLevel, pPos, FLUID_OUTPUT_SLOT);
         }
     }
 

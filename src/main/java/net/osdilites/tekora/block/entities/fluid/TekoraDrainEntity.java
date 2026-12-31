@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.osdilites.tekora.block.entities.TekoraBlockEntities;
+import net.osdilites.tekora.fluid.FluidHelpers;
 import net.osdilites.tekora.menu.DrainMenu;
 import org.jspecify.annotations.Nullable;
 
@@ -60,6 +62,32 @@ public class TekoraDrainEntity extends AbstractTekoraFluidHolderEntity implement
     @Override
     public Component getDisplayName() {
         return getBlockState().getBlock().getName();
+    }
+
+    @Override
+    public void tick(Level pLevel, BlockPos pPos, BlockState pState) {
+        super.tick(pLevel, pPos, pState);
+
+        // prevent an open transaction on the same thread from calling fill or empty across ticks?
+        if (Transaction.getLifecycle() != Transaction.Lifecycle.NONE) return;
+
+        // while this is not really that efficient, it avoids some of the tricky
+        // problems with putting fill and empty logic in onContentsChanged:
+        // because items can change in-slot during a transaction, unwanted calls are triggered
+        if (hasFluidItemStackInSlot()) {
+            FluidHelpers.fillTank(inventory, tank, pLevel, pPos, 0);
+        } else if (hasFluidCapability()) {
+            FluidHelpers.emptyTank(inventory, tank, pLevel, pPos, 0);
+        }
+    }
+
+    private boolean hasFluidItemStackInSlot() {
+        return hasFluidCapability()
+                && ItemAccess.forHandlerIndex(inventory, 0).getCapability(Capabilities.Fluid.ITEM).getAmountAsInt(0) > 0;
+    }
+    private boolean hasFluidCapability() {
+        return !inventory.getResource(0).isEmpty()
+                && ItemAccess.forHandlerIndex(inventory, 0).getCapability(Capabilities.Fluid.ITEM) != null;
     }
 
     public ItemStack fillWithFluid(Player player, ItemStack inItem) {

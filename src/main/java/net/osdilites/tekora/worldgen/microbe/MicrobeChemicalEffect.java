@@ -1,9 +1,11 @@
-package net.osdilites.tekora.data;
+package net.osdilites.tekora.worldgen.microbe;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.osdilites.tekora.util.DistributionPair;
+import net.osdilites.tekora.data.SoluteKey;
 
 public record MicrobeChemicalEffect(SoluteKey key, DistributionPair growth, DistributionPair decay) {
     public static final Codec<MicrobeChemicalEffect> CODEC = RecordCodecBuilder.create((
